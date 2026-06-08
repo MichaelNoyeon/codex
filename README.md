@@ -25,8 +25,34 @@ The script will:
 
 Restart Codex after importing.
 
+## Sync Work Between Computers
+
+This repository synchronizes project memory, skills, and working rules. It does
+not synchronize raw local Codex threads or authentication files.
+
+At the start of work on each computer, run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Sync-From-GitHub.ps1
+```
+
+Then ask Codex to read:
+
+- `AGENTS.md`
+- `WORKLOG.md`
+
+At the end of important work:
+
+1. Ask Codex to update `WORKLOG.md`.
+2. Publish the updated record:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Publish-Worklog.ps1 -Message "Update project progress"
+```
+
 ## Notes
 
 - System skills under `.codex\skills\.system` are not included.
 - Backup files created during local cleanup are not included.
 - Plugin cache is not included because it should be managed by Codex plugins.
+- Raw threads, credentials, API keys, and customer-sensitive data must not be committed.

@@ -5,3 +5,19 @@ Thumbs.db
 SKILL.backup*.md
 openai.backup*.yaml
 Codex-Skills-Backup-*/
+
+# Local Codex state and credentials
+.codex/
+auth.json
+history.jsonl
+sessions/
+threads/
+
+# Local secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Local agent diagnostics
+.learnings/
