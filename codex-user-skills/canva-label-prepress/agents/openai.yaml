@@ -1,0 +1,4 @@
+interface:
+  display_name: "Canva Label Prepress"
+  short_description: "Design flat print-ready cosmetic labels in Canva."
+  default_prompt: "Use $canva-label-prepress to create a flat print-ready cosmetic label from size, logo, text, and layout references."

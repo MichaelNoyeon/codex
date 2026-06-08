@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Product Data and Cost Report",
+  "type": "object",
+  "required": ["product_name", "formula_type", "factory_capability_match", "customization_options", "moq_plan", "sample_lead_time", "production_lead_time", "cost_breakdown", "suggested_b2b_price_range", "suggested_moq_price_tiers", "margin_estimation", "external_resource_needs", "supply_chain_risks", "verified_inputs", "assumptions", "data_gaps"],
+  "properties": {
+    "product_name": {"type": "string"},
+    "formula_type": {"type": "string"},
+    "factory_capability_match": {"type": "string", "enum": ["high", "medium", "low", "unknown"]},
+    "customization_options": {"type": "array", "items": {"type": "string"}},
+    "moq_plan": {"type": "array", "items": {"type": "string"}},
+    "sample_lead_time": {"type": ["string", "null"]},
+    "production_lead_time": {"type": ["string", "null"]},
+    "cost_breakdown": {
+      "type": "object",
+      "required": ["formula", "packaging", "printing", "sampling", "testing", "promotion", "other"],
+      "properties": {
+        "formula": {"type": ["number", "null"]},
+        "packaging": {"type": ["number", "null"]},
+        "printing": {"type": ["number", "null"]},
+        "sampling": {"type": ["number", "null"]},
+        "testing": {"type": ["number", "null"]},
+        "promotion": {"type": ["number", "null"]},
+        "other": {"type": ["number", "null"]}
+      }
+    },
+    "suggested_b2b_price_range": {"type": ["string", "null"]},
+    "suggested_moq_price_tiers": {"type": "array", "items": {"type": "string"}},
+    "margin_estimation": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "external_resource_needs": {"type": "array", "items": {"type": "string"}},
+    "supply_chain_risks": {"type": "array", "items": {"type": "string"}},
+    "verified_inputs": {"type": "array", "items": {"type": "string"}},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "data_gaps": {"type": "array", "items": {"type": "string"}}
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Competitor and VoC Report",
+  "type": "object",
+  "required": ["product_name", "competitor_matrix", "pain_point_map", "positive_expectations", "upgrade_roadmap", "b2b_differentiation", "confidence_level", "data_gaps"],
+  "properties": {
+    "product_name": {"type": "string"},
+    "competitor_matrix": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["brand_or_supplier", "platform", "price_band", "size", "claims", "packaging", "keywords", "visual_expression", "source"],
+        "properties": {
+          "brand_or_supplier": {"type": "string"},
+          "platform": {"type": "string"},
+          "price_band": {"type": "string"},
+          "size": {"type": "string"},
+          "claims": {"type": "array", "items": {"type": "string"}},
+          "packaging": {"type": "string"},
+          "keywords": {"type": "array", "items": {"type": "string"}},
+          "visual_expression": {"type": "string"},
+          "source": {"type": "string"}
+        }
+      }
+    },
+    "pain_point_map": {
+      "type": "object",
+      "required": ["efficacy", "skin_feel", "fragrance", "packaging", "label_information", "shipping"],
+      "properties": {
+        "efficacy": {"type": "array", "items": {"type": "string"}},
+        "skin_feel": {"type": "array", "items": {"type": "string"}},
+        "fragrance": {"type": "array", "items": {"type": "string"}},
+        "packaging": {"type": "array", "items": {"type": "string"}},
+        "label_information": {"type": "array", "items": {"type": "string"}},
+        "shipping": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "positive_expectations": {"type": "array", "items": {"type": "string"}},
+    "upgrade_roadmap": {"type": "array", "items": {"type": "string"}},
+    "b2b_differentiation": {"type": "array", "items": {"type": "string"}},
+    "confidence_level": {"type": "string", "enum": ["high", "medium", "low"]},
+    "data_gaps": {"type": "array", "items": {"type": "string"}}
+  }
+}

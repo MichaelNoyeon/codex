@@ -1,0 +1,7 @@
+interface:
+  display_name: "详情主图优化Promt"
+  short_description: "为阿里美妆 OEM/ODM 产品生成主图和详情图优化建议、图片文字规则与可复制 Prompt"
+  default_prompt: "使用 $alibaba-beauty-b2b-hero-image 为这个化妆品产品生成阿里详情主图优化 Promt，包括风格、文字、内容规划和英文图片生成提示词。"
+
+policy:
+  allow_implicit_invocation: true

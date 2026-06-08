@@ -1,0 +1,7 @@
+interface:
+  display_name: "阿里曝光&Accio推荐优化"
+  short_description: "优化阿里产品链接的标题、关键词、详情页和图片方案，让 Accio/AI sourcing 更容易理解和推荐"
+  default_prompt: "使用 $noyeon-accio-product-publishing 分析这个产品的阿里曝光与 Accio 推荐友好度，输出标题、关键词、详情页结构和完整图片优化建议。"
+
+policy:
+  allow_implicit_invocation: true

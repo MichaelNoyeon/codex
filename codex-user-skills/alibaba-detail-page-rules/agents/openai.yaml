@@ -1,0 +1,7 @@
+interface:
+  display_name: "阿里详情页规则审计"
+  short_description: "审计阿里国际站详情页、标题、图片文字和化妆品文案的规则合规与风险表达"
+  default_prompt: "使用 $alibaba-detail-page-rules 审计这份阿里国际站产品详情页内容，指出规则风险、合规问题和更安全的修改建议。"
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,7 @@
+interface:
+  display_name: "已合并-国际合规文档入口"
+  short_description: "兼容旧的国际化妆品合规文档触发词，实际工作流已合并到化妆品合规文档包"
+  default_prompt: "使用 $cosmetics-cpsr-compliance 根据产品配方和产品资料准备化妆品合规文档草案。"
+
+policy:
+  allow_implicit_invocation: true

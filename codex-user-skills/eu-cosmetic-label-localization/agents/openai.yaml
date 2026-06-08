@@ -1,0 +1,4 @@
+﻿interface:
+  display_name: "法语标签转换"
+  short_description: "将化妆品标签转换为专业法语文案、标准INCI和欧盟风格合规备注。"
+  default_prompt: "Use $eu-cosmetic-label-localization to convert my cosmetic label into professional French label copy."

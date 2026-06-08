@@ -1,0 +1,7 @@
+interface:
+  display_name: "产品标签设计"
+  short_description: "Flat cosmetic label design and PDF export."
+  default_prompt: "Use $label-prepress-designer to create a flat cosmetic label from my logo, label copy, size, and layout reference."
+
+policy:
+  allow_implicit_invocation: true

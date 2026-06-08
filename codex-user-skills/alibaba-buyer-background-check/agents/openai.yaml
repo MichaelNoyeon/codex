@@ -1,0 +1,7 @@
+interface:
+  display_name: "客户背调&回复建议"
+  short_description: "分析阿里巴巴/OKKI 客户背景、询盘质量、跟进优先级，并生成英文回复草稿"
+  default_prompt: "使用 $alibaba-buyer-background-check 分析这个 B2B 化妆品询盘客户，判断是否值得跟进，并输出中文背调结论和英文回复草稿。"
+
+policy:
+  allow_implicit_invocation: true
