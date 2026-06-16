@@ -1,5 +1,0 @@
-﻿interface:
-  display_name: "化妆品CPSR证书助手"
-  short_description: "Cosmetic compliance document drafts."
-  default_prompt: "Use $cosmetics-cpsr-compliance to prepare cosmetic compliance document drafts from my product formula and product details."
-

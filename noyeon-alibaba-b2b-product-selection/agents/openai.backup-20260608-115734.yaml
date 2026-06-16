@@ -1,4 +1,0 @@
-interface:
-  display_name: "NYXX选品工具"
-  short_description: "Noyeon化妆品B2B选品、决策与发品规划专业系统"
-  default_prompt: "Use $noyeon-alibaba-b2b-product-selection to evaluate a cosmetic product opportunity for Noyeon and create a staged B2B selection report."

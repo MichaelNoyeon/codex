@@ -1,4 +1,0 @@
-interface:
-  display_name: "标签图转效果图"
-  short_description: "Turn flat label artwork into audited product mockups."
-  default_prompt: "Use $label-mockup-render-audit to place my flat label artwork onto a product photo and verify alignment, fidelity, and lighting before delivery."

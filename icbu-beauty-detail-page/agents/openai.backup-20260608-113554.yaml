@@ -1,4 +1,0 @@
-interface:
-  display_name: "详情页制作"
-  short_description: "生成阿里国际站美妆OEM/ODM标题、属性和高转化纯内联CSS英文详情页HTML。"
-  default_prompt: "Use $icbu-beauty-detail-page to generate an Alibaba ICBU beauty OEM/ODM product detail page."

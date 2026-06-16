@@ -1,4 +1,0 @@
-interface:
-  display_name: "每周周报"
-  short_description: "复盘阿里国际站与OKKI客户状态，输出中文周报和英文跟进建议。"
-  default_prompt: "Use $alibaba-okki-weekly-lead-audit to run a read-only weekly Alibaba and OKKI CRM lead audit."
