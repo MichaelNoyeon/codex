@@ -1,0 +1,4 @@
+﻿interface:
+  display_name: "客户开发名单"
+  short_description: "寻找、筛选和整理B2B潜在客户名单。"
+  default_prompt: "使用客户开发名单 Skill，按我的业务背景完成任务，并优先给出简单、可执行的结果。"

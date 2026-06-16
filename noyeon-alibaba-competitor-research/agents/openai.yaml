@@ -1,0 +1,4 @@
+﻿interface:
+  display_name: "阿里巴巴竞品调研"
+  short_description: "分析阿里竞品并优化标题、关键词、MOQ、主图和详情页。"
+  default_prompt: "使用阿里巴巴竞品调研 Skill，按我的业务背景完成任务，并优先给出简单、可执行的结果。"

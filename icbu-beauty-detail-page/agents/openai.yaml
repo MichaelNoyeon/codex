@@ -1,0 +1,4 @@
+﻿interface:
+  display_name: "国际站美妆详情页"
+  short_description: "生成阿里国际站兼容的英文美妆详情页HTML。"
+  default_prompt: "使用国际站美妆详情页 Skill，按我的业务背景完成任务，并优先给出简单、可执行的结果。"

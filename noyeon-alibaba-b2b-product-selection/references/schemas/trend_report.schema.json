@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Trend Report",
+  "type": "object",
+  "required": ["product_name", "target_market", "trend_score", "six_dimensions", "external_signals", "internal_signals", "confidence_level", "verified_facts", "assumptions", "data_gaps", "recommended_next_step"],
+  "properties": {
+    "product_name": {"type": "string"},
+    "target_market": {"type": "string"},
+    "trend_score": {"type": "number", "minimum": 0, "maximum": 100},
+    "six_dimensions": {
+      "type": "object",
+      "required": ["style_features", "ingredient_preferences", "functional_selling_points", "color_trend", "target_audience", "social_attribute"],
+      "properties": {
+        "style_features": {"type": "string"},
+        "ingredient_preferences": {"type": "string"},
+        "functional_selling_points": {"type": "string"},
+        "color_trend": {"type": "string"},
+        "target_audience": {"type": "string"},
+        "social_attribute": {"type": "string"}
+      }
+    },
+    "external_signals": {"type": "array", "items": {"type": "string"}},
+    "internal_signals": {"type": "array", "items": {"type": "string"}},
+    "confidence_level": {"type": "string", "enum": ["high", "medium", "low"]},
+    "verified_facts": {"type": "array", "items": {"type": "string"}},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "data_gaps": {"type": "array", "items": {"type": "string"}},
+    "recommended_next_step": {"type": "string"}
+  }
+}

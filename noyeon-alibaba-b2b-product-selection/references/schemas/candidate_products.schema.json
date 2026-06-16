@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Candidate Products",
+  "type": "object",
+  "required": ["project_name", "candidates", "shortlist", "selection_notes"],
+  "properties": {
+    "project_name": {"type": "string"},
+    "candidates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["product_name", "product_form", "positioning", "target_buyer", "initial_score", "reason", "risks"],
+        "properties": {
+          "product_name": {"type": "string"},
+          "product_form": {"type": "string"},
+          "positioning": {"type": "string"},
+          "target_buyer": {"type": "string"},
+          "initial_score": {"type": "number", "minimum": 0, "maximum": 100},
+          "reason": {"type": "string"},
+          "risks": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "shortlist": {"type": "array", "items": {"type": "string"}},
+    "selection_notes": {"type": "string"}
+  }
+}

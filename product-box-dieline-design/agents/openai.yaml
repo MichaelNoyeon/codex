@@ -1,0 +1,4 @@
+﻿interface:
+  display_name: "产品纸盒设计"
+  short_description: "制作化妆品纸盒刀模和平面包装设计。"
+  default_prompt: "使用产品纸盒设计 Skill，按我的业务背景完成任务，并优先给出简单、可执行的结果。"

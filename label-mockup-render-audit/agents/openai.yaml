@@ -1,0 +1,4 @@
+﻿interface:
+  display_name: "标签转实拍图"
+  short_description: "把平面标签应用到瓶罐实拍效果图并检查真实感。"
+  default_prompt: "使用标签转实拍图 Skill，按我的业务背景完成任务，并优先给出简单、可执行的结果。"

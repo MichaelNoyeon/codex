@@ -1,0 +1,4 @@
+﻿interface:
+  display_name: "浏览器自动化"
+  short_description: "用于网页打开、点击、截图和页面信息提取。"
+  default_prompt: "使用浏览器自动化 Skill，按我的业务背景完成任务，并优先给出简单、可执行的结果。"

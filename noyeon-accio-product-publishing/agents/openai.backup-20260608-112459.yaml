@@ -1,0 +1,4 @@
+interface:
+  display_name: "Noyeon 阿里产品发布助手"
+  short_description: "生成最终 Word 上架资料 HTML 详情页和纯代码文本"
+  default_prompt: "Use $noyeon-accio-product-publishing to generate a complete Alibaba product publishing package from my product photos and product details. Save a final-data-only Word listing document, Alibaba-compatible HTML detail page, matching pure HTML code text file, verified industry data, factory media links, and detail image prompts under Downloads待发布产品."

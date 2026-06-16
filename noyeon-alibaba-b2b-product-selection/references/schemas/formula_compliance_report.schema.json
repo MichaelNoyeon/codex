@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Formula and Compliance Report",
+  "type": "object",
+  "required": ["product_name", "target_market", "formula_match", "ingredient_opportunities", "ingredient_risks", "claim_risk_level", "safe_claim_suggestions", "label_requirements", "required_documents", "hard_blockers", "review_status", "data_gaps"],
+  "properties": {
+    "product_name": {"type": "string"},
+    "target_market": {"type": "string"},
+    "formula_match": {"type": "string", "enum": ["existing", "adaptable", "new_development", "unknown"]},
+    "ingredient_opportunities": {"type": "array", "items": {"type": "string"}},
+    "ingredient_risks": {"type": "array", "items": {"type": "string"}},
+    "claim_risk_level": {"type": "string", "enum": ["low", "medium", "high", "unknown"]},
+    "safe_claim_suggestions": {"type": "array", "items": {"type": "string"}},
+    "label_requirements": {"type": "array", "items": {"type": "string"}},
+    "required_documents": {"type": "array", "items": {"type": "string"}},
+    "hard_blockers": {"type": "array", "items": {"type": "string"}},
+    "review_status": {"type": "string", "enum": ["provisional_go", "needs_specialist_review", "no_go"]},
+    "data_gaps": {"type": "array", "items": {"type": "string"}}
+  }
+}

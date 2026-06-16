@@ -2,6 +2,13 @@
 Thumbs.db
 *.tmp
 *.log
+*.bak
+*.bak-*
+*.backup-*
+*.backup-*.md
+*.backup-*.yaml
+*.pyc
+__pycache__/
 SKILL.backup*.md
 openai.backup*.yaml
 Codex-Skills-Backup-*/

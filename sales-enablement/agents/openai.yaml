@@ -1,0 +1,4 @@
+﻿interface:
+  display_name: "销售赋能"
+  short_description: "制作销售资料、异议处理、话术和方案。"
+  default_prompt: "使用销售赋能 Skill，按我的业务背景完成任务，并优先给出简单、可执行的结果。"
