@@ -1,11 +1,24 @@
-# 多智能体共享配置
+# 多智能体共享配置状态
 
-- 2026-12-01 本机：Rulesync 43.17.0；项目 generate/check 均通过。
-- 82项迁移资料：17项进入分发源，65项待适配；另有project-handoff，共18项分发Skill。
-- 本机Codex：全局规则已追加共享入口，18项Skill已分发；真实新会话功能待验证。
-- 本机Antigravity：全局规则已追加入口；原有全局Skill目录为跨盘Junction，Rulesync跳过写入，需通过共享项目读取，尚未完成原生全局Skill验证。
-- 第二台Windows、Mac：安装包和命令已准备，尚未远程安装或验证。
-- Accio Work/WorkBuddy/豆包工作：通用入口已准备，客户端原生加载与写回未验证。
-- GitHub：共享包已推送main，初始发布提交31b6cf7；其他设备尚待拉取安装。
-- 下一步：审阅迁移清单后提交指定共享内容，其他设备克隆安装，逐项适配65项Skill并开展真实任务验证。
+更新：2026-12-02，Asia/Shanghai。
 
+## 已验证
+- Rulesync 43.17.0项目生成与check通过。
+- 82项迁移资料：17项进入分发源、65项待适配；另有project-handoff，共18项分发Skill。
+- WorkBuddy：共享读取、实际写回、原生project-handoff Skill加载、新会话读取及文件更新后重新读取通过。
+- Antigravity：读取共享文件并返回最新校验码，通过；读取WorkBuddy交接文件并新建自己的任务记录，Codex核对落盘，通过。
+- 豆包工作：本地电脑模式读取5份共享文件并返回最新校验码，通过。
+- 核对文件：tasks/workbuddy-smoke-test.md（WB-SHARED-001）、tasks/antigravity-smoke-test.md（AG-SHARED-001）。
+
+## 未验证或限制
+- Accio：本地读取测试尚未得到有效返回，不能标记通过。
+- 豆包：写回与原生Skill自动发现未验证。
+- Antigravity：原生全局Skill目录为既有跨盘Junction，Rulesync跳过写入；使用共享项目入口。
+- 第二台Windows、Mac尚未在对应设备安装和实测。
+- 65项业务Skill仍需逐项适配，不能理解为82项功能均已通过测试。
+
+## 使用与交接
+- 参见根目录“以后这样使用.md”和“测试结果.md”。
+- 开工读取START-HERE.md，指定项目；收工按project-handoff写入自己的任务文件。
+- 跨电脑需提交/推送/拉取；跨工具需重新读取。发布状态以GitHub实际提交为准。
+- 最新读取校验码：WB-RELOAD-20261202-K7M4。

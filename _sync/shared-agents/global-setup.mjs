@@ -12,6 +12,7 @@ const backup=path.join(root,'.backups','global-'+new Date().toISOString().replac
 const names=fs.readdirSync(path.join(root,'.rulesync/skills'));
 const files=[path.join(codex,'AGENTS.md'),path.join(home,'.gemini/GEMINI.md')];
 const skillRoots=[path.join(home,'.agents/skills'),path.join(home,'.gemini/config/skills')];
+const workbuddyRoot=path.join(home,'.workbuddy');
 console.log(JSON.stringify({root,ruleFiles:files,skillRoots,dryRun:dry,testOnly:!!testHome},null,2));
 if(dry)process.exit(0);
 function save(p){if(fs.existsSync(p)){fs.mkdirSync(backup,{recursive:true});fs.cpSync(p,path.join(backup,Buffer.from(p).toString('hex')),{recursive:true});}}
@@ -28,6 +29,13 @@ for(const dir of skillRoots)for(const name of names)save(path.join(dir,name));
 const pkg=JSON.parse(fs.readFileSync(path.join(root,'node_modules/rulesync/package.json'),'utf8'));
 const bin=path.join(root,'node_modules/rulesync',typeof pkg.bin==='string'?pkg.bin:pkg.bin.rulesync);
 if(testHome){console.log('Test mode: rule routing verified; skipped global Rulesync writes.');process.exit(0);}
+if(fs.existsSync(workbuddyRoot)){
+ const dest=path.join(workbuddyRoot,'skills/project-handoff');
+ save(dest);
+ fs.mkdirSync(path.dirname(dest),{recursive:true});
+ fs.cpSync(path.join(root,'.rulesync/skills/project-handoff'),dest,{recursive:true});
+ console.log('Updated local WorkBuddy project-handoff. Open a new task to discover it.');
+}
 for(const target of ['agentsskills','antigravity-ide']){
  const r=spawnSync(process.execPath,[bin,'generate','--global','--targets',target,'--features','skills'],{cwd:root,stdio:'inherit'});
  if(r.error)throw r.error;if(r.status!==0)process.exit(r.status??1);
