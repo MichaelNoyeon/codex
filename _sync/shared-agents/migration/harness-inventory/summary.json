@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-02",
+  "assetRecords": 2284,
+  "skillCopies": 1575,
+  "agentRelatedFiles": 709,
+  "distinctSkillFingerprints": 920,
+  "distinctAgentFileFingerprints": 425,
+  "alreadySharedMatches": 138,
+  "archivedRecords": 526,
+  "possibleSensitiveRecords": 2,
+  "referenceLibraryEntries": 10040,
+  "counts": [
+    {
+      "tool": "Codex",
+      "skillCopies": 74,
+      "agentRelatedFiles": 0
+    },
+    {
+      "tool": "AgentsSkills",
+      "skillCopies": 35,
+      "agentRelatedFiles": 0
+    },
+    {
+      "tool": "Antigravity",
+      "skillCopies": 29,
+      "agentRelatedFiles": 8
+    },
+    {
+      "tool": "WorkBuddy",
+      "skillCopies": 41,
+      "agentRelatedFiles": 1
+    },
+    {
+      "tool": "Accio",
+      "skillCopies": 670,
+      "agentRelatedFiles": 628
+    },
+    {
+      "tool": "Doubao",
+      "skillCopies": 92,
+      "agentRelatedFiles": 0
+    },
+    {
+      "tool": "LocalCollection",
+      "skillCopies": 634,
+      "agentRelatedFiles": 72
+    }
+  ]
+}

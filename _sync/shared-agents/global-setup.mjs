@@ -30,11 +30,15 @@ const pkg=JSON.parse(fs.readFileSync(path.join(root,'node_modules/rulesync/packa
 const bin=path.join(root,'node_modules/rulesync',typeof pkg.bin==='string'?pkg.bin:pkg.bin.rulesync);
 if(testHome){console.log('Test mode: rule routing verified; skipped global Rulesync writes.');process.exit(0);}
 if(fs.existsSync(workbuddyRoot)){
- const dest=path.join(workbuddyRoot,'skills/project-handoff');
- save(dest);
- fs.mkdirSync(path.dirname(dest),{recursive:true});
- fs.cpSync(path.join(root,'.rulesync/skills/project-handoff'),dest,{recursive:true});
- console.log('Updated local WorkBuddy project-handoff. Open a new task to discover it.');
+ for(const name of ['project-handoff','noyeon-asset-router']){
+  const src=path.join(root,'.rulesync/skills',name);
+  if(!fs.existsSync(src))continue;
+  const dest=path.join(workbuddyRoot,'skills',name);
+  save(dest);
+  fs.mkdirSync(path.dirname(dest),{recursive:true});
+  fs.cpSync(src,dest,{recursive:true});
+ }
+ console.log('Updated curated local WorkBuddy routing/handoff skills. Open a new task to discover them.');
 }
 for(const target of ['agentsskills','antigravity-ide']){
  const r=spawnSync(process.execPath,[bin,'generate','--global','--targets',target,'--features','skills'],{cwd:root,stdio:'inherit'});
