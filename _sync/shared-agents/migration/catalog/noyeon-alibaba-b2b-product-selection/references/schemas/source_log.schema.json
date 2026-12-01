@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Source Log",
+  "type": "object",
+  "required": ["project_name", "sources", "verified_facts", "assumptions", "data_gaps"],
+  "properties": {
+    "project_name": {"type": "string"},
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source_type", "platform", "title", "url_or_reference", "collected_at", "observation", "evidence_strength"],
+        "properties": {
+          "source_type": {"type": "string", "enum": ["public", "internal", "user_provided"]},
+          "platform": {"type": "string"},
+          "title": {"type": "string"},
+          "url_or_reference": {"type": "string"},
+          "collected_at": {"type": "string"},
+          "observation": {"type": "string"},
+          "evidence_strength": {"type": "string", "enum": ["high", "medium", "low"]}
+        }
+      }
+    },
+    "verified_facts": {"type": "array", "items": {"type": "string"}},
+    "assumptions": {"type": "array", "items": {"type": "string"}},
+    "data_gaps": {"type": "array", "items": {"type": "string"}}
+  }
+}

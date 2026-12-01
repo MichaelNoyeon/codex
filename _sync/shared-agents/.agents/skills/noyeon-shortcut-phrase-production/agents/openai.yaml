@@ -1,0 +1,7 @@
+interface:
+  display_name: "快捷话术生产"
+  short_description: "生成阿里国际站 B2B 快捷话术，并导出兼容 XML 或 CSV。"
+  default_prompt: "使用 $noyeon-shortcut-phrase-production 根据产品资料生成阿里国际站买家快捷话术，保持一行简短中文标题，正文使用纯英文，并整理成系统兼容的 XML 或 CSV。"
+
+policy:
+  allow_implicit_invocation: true

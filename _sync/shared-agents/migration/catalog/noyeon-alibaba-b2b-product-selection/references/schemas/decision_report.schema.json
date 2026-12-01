@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Decision Report",
+  "type": "object",
+  "required": ["product_name", "final_grade", "final_score", "score_breakdown", "hard_blockers", "downgrade_reasons", "decision_reason", "top_3_advantages", "top_3_risks", "suggested_action", "priority_level", "confidence_level", "data_gaps"],
+  "properties": {
+    "product_name": {"type": "string"},
+    "final_grade": {"type": "string", "enum": ["A", "B", "C"]},
+    "final_score": {"type": "number", "minimum": 0, "maximum": 100},
+    "score_breakdown": {
+      "type": "object",
+      "required": ["market_opportunity", "competitive_differentiation", "profit_execution", "store_fit", "visual_expression"],
+      "properties": {
+        "market_opportunity": {"type": "number", "minimum": 0, "maximum": 25},
+        "competitive_differentiation": {"type": "number", "minimum": 0, "maximum": 20},
+        "profit_execution": {"type": "number", "minimum": 0, "maximum": 25},
+        "store_fit": {"type": "number", "minimum": 0, "maximum": 20},
+        "visual_expression": {"type": "number", "minimum": 0, "maximum": 10}
+      }
+    },
+    "hard_blockers": {"type": "array", "items": {"type": "string"}},
+    "downgrade_reasons": {"type": "array", "items": {"type": "string"}},
+    "decision_reason": {"type": "string"},
+    "top_3_advantages": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
+    "top_3_risks": {"type": "array", "maxItems": 3, "items": {"type": "string"}},
+    "suggested_action": {"type": "string"},
+    "priority_level": {"type": "string", "enum": ["high", "medium", "low"]},
+    "confidence_level": {"type": "string", "enum": ["high", "medium", "low"]},
+    "data_gaps": {"type": "array", "items": {"type": "string"}}
+  }
+}

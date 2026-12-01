@@ -1,0 +1,759 @@
+[
+  {
+    "name": "agent-browser-clawdbot",
+    "source": "D:\\CODEX\\skills\\agent-browser-clawdbot",
+    "location": "migration/catalog/agent-browser-clawdbot",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "ai-seo",
+    "source": "D:\\CODEX\\skills\\ai-seo",
+    "location": "migration/catalog/ai-seo",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "aihot",
+    "source": "D:\\CODEX\\skills\\aihot",
+    "location": "migration/catalog/aihot",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "alibaba-beauty-b2b-hero-image",
+    "source": "D:\\CODEX\\skills\\alibaba-beauty-b2b-hero-image",
+    "location": "migration/catalog/alibaba-beauty-b2b-hero-image",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "alibaba-buyer-background-check",
+    "source": "D:\\CODEX\\skills\\alibaba-buyer-background-check",
+    "location": "migration/catalog/alibaba-buyer-background-check",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "alibaba-cosmetic-competitor-analysis",
+    "source": "D:\\CODEX\\skills\\alibaba-cosmetic-competitor-analysis",
+    "location": "migration/catalog/alibaba-cosmetic-competitor-analysis",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "alibaba-detail-page-rules",
+    "source": "D:\\CODEX\\skills\\alibaba-detail-page-rules",
+    "location": "migration/catalog/alibaba-detail-page-rules",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "alibaba-okki-weekly-lead-audit",
+    "source": "D:\\CODEX\\skills\\alibaba-okki-weekly-lead-audit",
+    "location": ".rulesync/skills/alibaba-okki-weekly-lead-audit",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "analytics",
+    "source": "D:\\CODEX\\skills\\analytics",
+    "location": "migration/catalog/analytics",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "canva-label-prepress",
+    "source": "D:\\CODEX\\skills\\canva-label-prepress",
+    "location": "migration/catalog/canva-label-prepress",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "external-integration"
+    ]
+  },
+  {
+    "name": "cold-email",
+    "source": "D:\\CODEX\\skills\\cold-email",
+    "location": ".rulesync/skills/cold-email",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "competitor-profiling",
+    "source": "D:\\CODEX\\skills\\competitor-profiling",
+    "location": "migration/catalog/competitor-profiling",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "content-strategy",
+    "source": "D:\\CODEX\\skills\\content-strategy",
+    "location": "migration/catalog/content-strategy",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "copywriting",
+    "source": "D:\\CODEX\\skills\\copywriting",
+    "location": "migration/catalog/copywriting",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "cosmetic-label-prepress-layout",
+    "source": "D:\\CODEX\\skills\\cosmetic-label-prepress-layout",
+    "location": "migration/catalog/cosmetic-label-prepress-layout",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "cosmetics-cpsr-compliance",
+    "source": "D:\\CODEX\\skills\\cosmetics-cpsr-compliance",
+    "location": ".rulesync/skills/cosmetics-cpsr-compliance",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "cro",
+    "source": "D:\\CODEX\\skills\\cro",
+    "location": "migration/catalog/cro",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "customer-research",
+    "source": "D:\\CODEX\\skills\\customer-research",
+    "location": "migration/catalog/customer-research",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "e-commerce-find-skills",
+    "source": "D:\\CODEX\\skills\\e-commerce-find-skills",
+    "location": "migration/catalog/e-commerce-find-skills",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "emails",
+    "source": "D:\\CODEX\\skills\\emails",
+    "location": "migration/catalog/emails",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "external-integration"
+    ]
+  },
+  {
+    "name": "eu-cosmetic-label-localization",
+    "source": "D:\\CODEX\\skills\\eu-cosmetic-label-localization",
+    "location": ".rulesync/skills/eu-cosmetic-label-localization",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "facebook-page-management",
+    "source": "D:\\CODEX\\skills\\facebook-page-management",
+    "location": ".rulesync/skills/facebook-page-management",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "hv-analysis",
+    "source": "D:\\CODEX\\skills\\hv-analysis",
+    "location": "migration/catalog/hv-analysis",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "runtime-dependency",
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "icbu-beauty-detail-page",
+    "source": "D:\\CODEX\\skills\\icbu-beauty-detail-page",
+    "location": "migration/catalog/icbu-beauty-detail-page",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "international-cosmetic-compliance-docs",
+    "source": "D:\\CODEX\\skills\\international-cosmetic-compliance-docs",
+    "location": ".rulesync/skills/international-cosmetic-compliance-docs",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "karpathy-guidelines",
+    "source": "D:\\CODEX\\skills\\karpathy-guidelines",
+    "location": "migration/catalog/karpathy-guidelines",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "khazix-writer",
+    "source": "D:\\CODEX\\skills\\khazix-writer",
+    "location": ".rulesync/skills/khazix-writer",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "label-mockup-render-audit",
+    "source": "D:\\CODEX\\skills\\label-mockup-render-audit",
+    "location": ".rulesync/skills/label-mockup-render-audit",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "label-prepress-designer",
+    "source": "D:\\CODEX\\skills\\label-prepress-designer",
+    "location": "migration/catalog/label-prepress-designer",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "runtime-dependency",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "linkfox-ai",
+    "source": "D:\\CODEX\\skills\\linkfox-ai",
+    "location": "migration/catalog/linkfox-ai",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "linkfox-amazon-search",
+    "source": "D:\\CODEX\\skills\\linkfox-amazon-search",
+    "location": "migration/catalog/linkfox-amazon-search",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "linkfox-amazon-search-by-image",
+    "source": "D:\\CODEX\\skills\\linkfox-amazon-search-by-image",
+    "location": "migration/catalog/linkfox-amazon-search-by-image",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "linkfox-google-trends-keyword",
+    "source": "D:\\CODEX\\skills\\linkfox-google-trends-keyword",
+    "location": "migration/catalog/linkfox-google-trends-keyword",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "linkfox-multimodal-product-similarity",
+    "source": "D:\\CODEX\\skills\\linkfox-multimodal-product-similarity",
+    "location": "migration/catalog/linkfox-multimodal-product-similarity",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "linkfox-ruiguan-graphic-trademark",
+    "source": "D:\\CODEX\\skills\\linkfox-ruiguan-graphic-trademark",
+    "location": "migration/catalog/linkfox-ruiguan-graphic-trademark",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "linkfox-ruiguan-text-trademark",
+    "source": "D:\\CODEX\\skills\\linkfox-ruiguan-text-trademark",
+    "location": "migration/catalog/linkfox-ruiguan-text-trademark",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "linkfox-sif-keyword-overview",
+    "source": "D:\\CODEX\\skills\\linkfox-sif-keyword-overview",
+    "location": "migration/catalog/linkfox-sif-keyword-overview",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "marketing-brand-playbook",
+    "source": "D:\\CODEX\\skills\\marketing-brand-playbook",
+    "location": "migration/catalog/marketing-brand-playbook",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "multi-search-engine",
+    "source": "D:\\CODEX\\skills\\multi-search-engine",
+    "location": "migration/catalog/multi-search-engine",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "neat-freak",
+    "source": "D:\\CODEX\\skills\\neat-freak",
+    "location": ".rulesync/skills/neat-freak",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "noyeon-accio-daily-review",
+    "source": "D:\\CODEX\\skills\\noyeon-accio-daily-review",
+    "location": ".rulesync/skills/noyeon-accio-daily-review",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "noyeon-accio-product-publishing",
+    "source": "D:\\CODEX\\skills\\noyeon-accio-product-publishing",
+    "location": "migration/catalog/noyeon-accio-product-publishing",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "noyeon-alibaba-b2b-product-selection",
+    "source": "D:\\CODEX\\skills\\noyeon-alibaba-b2b-product-selection",
+    "location": "migration/catalog/noyeon-alibaba-b2b-product-selection",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "noyeon-alibaba-ops-dashboard",
+    "source": "D:\\CODEX\\skills\\noyeon-alibaba-ops-dashboard",
+    "location": "migration/catalog/noyeon-alibaba-ops-dashboard",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "noyeon-shortcut-phrase-production",
+    "source": "D:\\CODEX\\skills\\noyeon-shortcut-phrase-production",
+    "location": ".rulesync/skills/noyeon-shortcut-phrase-production",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "ny-structured-detail",
+    "source": "D:\\CODEX\\skills\\ny-structured-detail",
+    "location": "migration/catalog/ny-structured-detail",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "openai-image-cli",
+    "source": "D:\\CODEX\\skills\\openai-image-cli",
+    "location": "migration/catalog/openai-image-cli",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "packaging-dieline-prepress",
+    "source": "D:\\CODEX\\skills\\packaging-dieline-prepress",
+    "location": ".rulesync/skills/packaging-dieline-prepress",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "pdf",
+    "source": "D:\\CODEX\\skills\\pdf",
+    "location": "migration/catalog/pdf",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "playwright",
+    "source": "D:\\CODEX\\skills\\playwright",
+    "location": "migration/catalog/playwright",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "product-box-dieline-design",
+    "source": "D:\\CODEX\\skills\\product-box-dieline-design",
+    "location": "migration/catalog/product-box-dieline-design",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "external-integration"
+    ]
+  },
+  {
+    "name": "product-image-upscaler",
+    "source": "D:\\CODEX\\skills\\product-image-upscaler",
+    "location": "migration/catalog/product-image-upscaler",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "prospecting",
+    "source": "D:\\CODEX\\skills\\prospecting",
+    "location": "migration/catalog/prospecting",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "external-integration"
+    ]
+  },
+  {
+    "name": "sales-enablement",
+    "source": "D:\\CODEX\\skills\\sales-enablement",
+    "location": ".rulesync/skills/sales-enablement",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "self-improving-agent",
+    "source": "D:\\CODEX\\skills\\self-improving-agent",
+    "location": "migration/catalog/self-improving-agent",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "seo",
+    "source": "D:\\CODEX\\skills\\seo",
+    "location": "migration/catalog/seo",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "seo-audit",
+    "source": "D:\\CODEX\\skills\\seo-audit",
+    "location": "migration/catalog/seo-audit",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "seo-plan",
+    "source": "D:\\CODEX\\skills\\seo-plan",
+    "location": "migration/catalog/seo-plan",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "social-media-content-calendar",
+    "source": "D:\\CODEX\\skills\\social-media-content-calendar",
+    "location": "migration/catalog/social-media-content-calendar",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "storage-analyzer",
+    "source": "D:\\CODEX\\skills\\storage-analyzer",
+    "location": "migration/catalog/storage-analyzer",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "tiktok-short-video",
+    "source": "D:\\CODEX\\skills\\tiktok-short-video",
+    "location": "migration/catalog/tiktok-short-video",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "web-scraper",
+    "source": "D:\\CODEX\\skills\\web-scraper",
+    "location": "migration/catalog/web-scraper",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "weekly-nyxx-review",
+    "source": "D:\\CODEX\\skills\\weekly-nyxx-review",
+    "location": ".rulesync/skills/weekly-nyxx-review",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "workctl",
+    "source": "D:\\CODEX\\skills\\workctl",
+    "location": "migration/catalog/workctl",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "external-integration",
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "dws",
+    "source": "D:\\CODEX\\.agents\\skills\\dws",
+    "location": "migration/catalog/dws",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "dingtalk-aicard",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-aicard",
+    "location": "migration/catalog/dingtalk-aicard",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "dingtalk-aisearch",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-aisearch",
+    "location": ".rulesync/skills/dingtalk-aisearch",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "dingtalk-aitable",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-aitable",
+    "location": "migration/catalog/dingtalk-aitable",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "external-integration",
+      "absolute-path",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "dingtalk-calendar",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-calendar",
+    "location": "migration/catalog/dingtalk-calendar",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "external-integration",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "dingtalk-chat",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-chat",
+    "location": "migration/catalog/dingtalk-chat",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "dingtalk-contact",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-contact",
+    "location": "migration/catalog/dingtalk-contact",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "dingtalk-doc",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-doc",
+    "location": "migration/catalog/dingtalk-doc",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "dingtalk-drive",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-drive",
+    "location": ".rulesync/skills/dingtalk-drive",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "dingtalk-event",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-event",
+    "location": "migration/catalog/dingtalk-event",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "external-integration"
+    ]
+  },
+  {
+    "name": "dingtalk-mail",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-mail",
+    "location": "migration/catalog/dingtalk-mail",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "dingtalk-minutes",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-minutes",
+    "location": "migration/catalog/dingtalk-minutes",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "external-integration",
+      "absolute-path",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "dingtalk-misc",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-misc",
+    "location": "migration/catalog/dingtalk-misc",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration",
+      "sensitive-filename",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "dingtalk-shared",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-shared",
+    "location": "migration/catalog/dingtalk-shared",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "external-integration",
+      "absolute-path"
+    ]
+  },
+  {
+    "name": "dingtalk-tag",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-tag",
+    "location": "migration/catalog/dingtalk-tag",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "absolute-path",
+      "external-integration"
+    ]
+  },
+  {
+    "name": "dingtalk-todo",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-todo",
+    "location": "migration/catalog/dingtalk-todo",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "external-integration",
+      "runtime-dependency"
+    ]
+  },
+  {
+    "name": "dingtalk-wiki",
+    "source": "C:\\Users\\Administrator\\.agents\\skills\\dingtalk-wiki",
+    "location": ".rulesync/skills/dingtalk-wiki",
+    "status": "READY_FOR_CLIENT_TEST",
+    "flags": []
+  },
+  {
+    "name": "workctl-operator",
+    "source": "D:/CODEX/skills/workctl/workctl-operator",
+    "location": "migration/catalog/workctl-operator",
+    "status": "NEEDS_SETUP",
+    "flags": [
+      "external-integration",
+      "absolute-path"
+    ]
+  }
+]

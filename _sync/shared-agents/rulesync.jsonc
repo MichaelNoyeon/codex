@@ -1,0 +1,5 @@
+{
+  "targets": ["codexcli", "antigravity-ide"],
+  "features": ["rules", "skills"],
+  "delete": false
+}

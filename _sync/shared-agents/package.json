@@ -1,0 +1,11 @@
+{
+  "devDependencies": {
+    "rulesync": "43.17.0"
+  },
+  "private": true,
+  "scripts": {
+    "generate": "node manage.mjs generate",
+    "check": "node manage.mjs check",
+    "setup:global": "node global-setup.mjs"
+  }
+}

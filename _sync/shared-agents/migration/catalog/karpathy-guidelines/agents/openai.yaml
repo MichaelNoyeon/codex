@@ -1,0 +1,4 @@
+interface:
+  display_name: "卡帕西编码准则"
+  short_description: "让 Codex 遵循简洁、克制、可验证的编码工作原则"
+  default_prompt: "使用 $karpathy-guidelines，以最小改动完成代码任务并验证结果。"

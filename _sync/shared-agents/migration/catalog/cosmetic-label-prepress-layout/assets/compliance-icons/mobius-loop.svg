@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Mobius loop recycling icon">
+  <g fill="none" stroke="#000" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M61 19 42 52h19"/>
+    <path d="M61 19h29l-9 15"/>
+    <path d="M95 54 76 87l-10-17"/>
+    <path d="M95 54 81 29"/>
+    <path d="M42 76h38L69 95"/>
+    <path d="M42 76 27 101h31"/>
+  </g>
+</svg>

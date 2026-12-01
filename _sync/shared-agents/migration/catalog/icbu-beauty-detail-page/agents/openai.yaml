@@ -1,0 +1,7 @@
+interface:
+  display_name: "阿里详情页HTML生成"
+  short_description: "将已确认的美妆 OEM/ODM 产品资料转成阿里国际站可复制的英文内联 CSS 详情页 HTML"
+  default_prompt: "使用 $icbu-beauty-detail-page 根据我的产品资料生成阿里国际站英文详情页 HTML，只输出可复制到详情页编辑器的内联 CSS HTML。"
+
+policy:
+  allow_implicit_invocation: true

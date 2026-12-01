@@ -1,0 +1,7 @@
+interface:
+  display_name: "昨日复盘"
+  short_description: "低token快速复盘昨日阿里询盘与OKKI归属，默认输出简版重点结论。"
+  default_prompt: "使用 $noyeon-accio-daily-review 为指定业务员生成昨日复盘，默认走 Quick Review，只输出昨日商机概览、新增客户表、2-3个重点客户、今日动作和OKKI归属审计。"
+
+policy:
+  allow_implicit_invocation: true

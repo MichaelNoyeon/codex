@@ -1,0 +1,7 @@
+interface:
+  display_name: "已合并-每周复盘入口"
+  short_description: "兼容旧的 NYXX 每周复盘触发词，实际工作流已合并到阿里&OKKI周度复盘"
+  default_prompt: "使用 $alibaba-okki-weekly-lead-audit 执行只读阿里&OKKI周度复盘。"
+
+policy:
+  allow_implicit_invocation: true

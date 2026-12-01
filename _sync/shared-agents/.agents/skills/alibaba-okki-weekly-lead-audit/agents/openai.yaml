@@ -1,0 +1,7 @@
+interface:
+  display_name: "阿里&OKKI周度复盘"
+  short_description: "只读复盘阿里国际站询盘/TM 与 OKKI 客户状态，生成中文周报和英文跟进建议"
+  default_prompt: "使用 $alibaba-okki-weekly-lead-audit 做一次只读阿里&OKKI周度复盘，先确认日期范围和数据来源，再生成中文周报与英文跟进建议。"
+
+policy:
+  allow_implicit_invocation: true

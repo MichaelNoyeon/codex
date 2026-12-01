@@ -1,0 +1,4 @@
+interface:
+  display_name: "FB公共主页管理"
+  short_description: "管理 Facebook 公共主页内容、主页设置、发帖排期和 B2B 询盘转化。"
+  default_prompt: "帮我管理 FB 公共主页：优化主页信息，规划内容，撰写帖子，并给出发帖排期和询盘转化建议。"

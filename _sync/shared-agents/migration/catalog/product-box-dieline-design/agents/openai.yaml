@@ -1,0 +1,4 @@
+interface:
+  display_name: "产品纸盒设计"
+  short_description: "2D carton dieline packaging artwork."
+  default_prompt: "Use $product-box-dieline-design to create a 1:1 flat carton dieline artwork from my logo, label image, dieline, and packaging copy."

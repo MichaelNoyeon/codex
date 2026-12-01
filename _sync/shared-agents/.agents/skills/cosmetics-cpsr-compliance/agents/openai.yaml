@@ -1,0 +1,7 @@
+interface:
+  display_name: "化妆品合规文档包"
+  short_description: "生成 MSDS/SDS、INCI、微生物、重金属、稳定性、COA、FSC 等合规文档草案"
+  default_prompt: "使用 $cosmetics-cpsr-compliance 根据产品配方和产品资料准备化妆品合规文档草案。"
+
+policy:
+  allow_implicit_invocation: true

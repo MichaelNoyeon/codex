@@ -1,0 +1,7 @@
+interface:
+  display_name: "已合并-标签排版入口"
+  short_description: "兼容旧的化妆品标签排版触发词，实际工作流已合并到产品标签设计"
+  default_prompt: "使用 $label-prepress-designer 根据尺寸、Logo、文案和参考图创建平面印前化妆品标签设计。"
+
+policy:
+  allow_implicit_invocation: true

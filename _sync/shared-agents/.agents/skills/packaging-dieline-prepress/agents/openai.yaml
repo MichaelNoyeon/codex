@@ -1,0 +1,7 @@
+interface:
+  display_name: "已合并-包装刀模入口"
+  short_description: "兼容旧的包装刀模触发词，实际工作流已合并到产品纸盒设计"
+  default_prompt: "使用 $product-box-dieline-design 根据 Logo、标签图、刀模尺寸和包装文案创建 2D 平面纸盒刀模设计。"
+
+policy:
+  allow_implicit_invocation: true

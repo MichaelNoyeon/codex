@@ -1,0 +1,7 @@
+interface:
+  display_name: "阿里运营看板"
+  short_description: "读取阿里国际站后台近7天/周口径流量、产品、关键词和负责人数据，输出无P4P权限版看板。"
+  default_prompt: "使用 $noyeon-alibaba-ops-dashboard 读取阿里巴巴国际站后台近7天或最近一周的数据，按产品负责人输出店铺、员工、产品、关键词和行动建议，不依赖完整P4P报表权限。"
+
+policy:
+  allow_implicit_invocation: true

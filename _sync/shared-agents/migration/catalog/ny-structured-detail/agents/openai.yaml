@@ -1,0 +1,7 @@
+interface:
+  display_name: "NY结构化商详"
+  short_description: "为阿里国际站生成标题、关键词、属性、卖点和旧版详情页 HTML"
+  default_prompt: "Use $ny-structured-detail to turn one cosmetic OEM/ODM product brief into Alibaba SEO titles, keywords, attributes, selling points, and copy-ready old detail page HTML."
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,7 @@
+interface:
+  display_name: "阿里巴巴竞品调研"
+  short_description: "为 Alibaba 国际站化妆品 OEM/ODM 产品生成竞品分析、标题、图片规划、详情页和询盘话术。"
+  default_prompt: "Use $alibaba-cosmetic-competitor-analysis to analyze this cosmetic product for Alibaba B2B positioning, competitor gaps, listing titles, image planning, detail page structure, FAQ, and inquiry replies."
+
+policy:
+  allow_implicit_invocation: true

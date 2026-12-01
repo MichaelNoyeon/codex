@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Creative Brief",
+  "type": "object",
+  "required": ["product_name", "target_buyer", "core_differentiation", "verified_assets", "brand_rules", "image_plan", "prohibited_content", "truthfulness_checks", "data_gaps"],
+  "properties": {
+    "product_name": {"type": "string"},
+    "target_buyer": {"type": "string"},
+    "core_differentiation": {"type": "array", "items": {"type": "string"}},
+    "verified_assets": {"type": "array", "items": {"type": "string"}},
+    "brand_rules": {
+      "type": "object",
+      "required": ["label", "color_direction", "typography_direction"],
+      "properties": {
+        "label": {"type": "string"},
+        "color_direction": {"type": "string"},
+        "typography_direction": {"type": "string"}
+      }
+    },
+    "image_plan": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["index", "filename", "purpose", "composition", "english_copy", "required_assets"],
+        "properties": {
+          "index": {"type": "number", "minimum": 1, "maximum": 10},
+          "filename": {"type": "string"},
+          "purpose": {"type": "string"},
+          "composition": {"type": "string"},
+          "english_copy": {"type": "array", "items": {"type": "string"}},
+          "required_assets": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "prohibited_content": {"type": "array", "items": {"type": "string"}},
+    "truthfulness_checks": {"type": "array", "items": {"type": "string"}},
+    "data_gaps": {"type": "array", "items": {"type": "string"}}
+  }
+}
