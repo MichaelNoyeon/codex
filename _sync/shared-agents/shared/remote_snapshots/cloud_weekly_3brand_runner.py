@@ -47,7 +47,8 @@ from typing import Any
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash"
+FALLBACK_GEMINI_MODELS = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]
 FEISHU_OPEN_API = "https://open.feishu.cn/open-apis"
 
 FORBIDDEN_SYMBOLS = ["✦", "★", "☆", "◆", "■", "●", "•", "✔", "✅", "🔥", "💯"]
@@ -106,42 +107,62 @@ def call_gemini(
     temperature: float = 0.35,
     timeout_sec: int = 180,
 ) -> tuple[str, list[dict[str, str]]]:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
-    body: dict[str, Any] = {
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": temperature},
-    }
-    if use_search:
-        body["tools"] = [{"google_search": {}}]
-    elif json_mode:
-        body["generationConfig"]["responseMimeType"] = "application/json"
+    models_to_try: list[str] = []
+    for m in [model, *FALLBACK_GEMINI_MODELS]:
+        if m and m not in models_to_try:
+            models_to_try.append(m)
 
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-            raw = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        err_body = e.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Gemini HTTP {e.code}: {err_body[:600]}") from e
+    last_err = ""
+    for m_name in models_to_try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(m_name)}:generateContent?key={urllib.parse.quote(api_key)}"
+        body: dict[str, Any] = {
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": temperature},
+        }
+        if use_search:
+            body["tools"] = [{"google_search": {}}]
+        elif json_mode:
+            body["generationConfig"]["responseMimeType"] = "application/json"
 
-    cands = raw.get("candidates") or []
-    if not cands:
-        raise RuntimeError(f"Gemini returned no candidates: {json.dumps(raw)[:500]}")
-    parts = (cands[0].get("content") or {}).get("parts") or []
-    text = "".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
+        for retry in range(2):
+            req = urllib.request.Request(
+                url,
+                data=json.dumps(body).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                    raw = json.loads(resp.read().decode("utf-8"))
+                cands = raw.get("candidates") or []
+                if not cands:
+                    raise RuntimeError(f"Gemini ({m_name}) returned no candidates")
+                parts = (cands[0].get("content") or {}).get("parts") or []
+                non_thought = [p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text") and not p.get("thought")]
+                text = "".join(non_thought).strip() or "".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
 
-    sources: list[dict[str, str]] = []
-    gm = cands[0].get("groundingMetadata") or {}
-    for ch in gm.get("groundingChunks") or []:
-        web = ch.get("web") or {}
-        if web.get("uri"):
-            sources.append({"title": web.get("title") or web["uri"], "uri": web["uri"]})
-    return text, sources
+                sources: list[dict[str, str]] = []
+                gm = cands[0].get("groundingMetadata") or {}
+                for ch in gm.get("groundingChunks") or []:
+                    web = ch.get("web") or {}
+                    if web.get("uri"):
+                        sources.append({"title": web.get("title") or web["uri"], "uri": web["uri"]})
+                print(f"  [Gemini] Model `{m_name}` succeeded ({len(text):,} chars)")
+                return text, sources
+            except urllib.error.HTTPError as e:
+                err_body = e.read().decode("utf-8", errors="replace")[:400]
+                last_err = f"{m_name} HTTP {e.code}: {err_body}"
+                print(f"  [Gemini] WARN {last_err}")
+                if e.code in (429, 503) and retry == 0:
+                    time.sleep(12)
+                    continue
+                break
+            except Exception as e:
+                last_err = f"{m_name} ERR: {e}"
+                print(f"  [Gemini] WARN {last_err}")
+                break
+
+    raise RuntimeError(f"All Gemini models failed. Last error: {last_err}")
 
 
 def extract_json_object(text: str) -> dict[str, Any]:

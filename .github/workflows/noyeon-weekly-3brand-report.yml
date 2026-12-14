@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       gemini_model:
-        description: 'Gemini model override (default: gemini-2.5-flash)'
+        description: 'Gemini model override (default: gemini-3.5-flash with auto-fallback)'
         required: false
-        default: 'gemini-2.5-flash'
+        default: 'gemini-3.5-flash'
 
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
       - name: Run Cloud 3-Brand Trend Research, Compliance Gate & Feishu Full Delivery
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ github.event.inputs.gemini_model || vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          GEMINI_MODEL: ${{ github.event.inputs.gemini_model || vars.GEMINI_MODEL || 'gemini-3.5-flash' }}
           FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
           FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
           FEISHU_RECEIVE_ID: ${{ secrets.FEISHU_RECEIVE_ID }}
