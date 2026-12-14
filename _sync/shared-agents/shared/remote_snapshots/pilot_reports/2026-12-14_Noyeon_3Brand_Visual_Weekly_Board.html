@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Noyeon 集团三店可视化趋势选品与详情页改造看板｜2026-12-14</title>
+<style>
+  :root {
+    --bg: #f6f7fb; --card: #ffffff; --ink: #18202c; --muted: #5b677a;
+    --line: #e4e8f0; --noyeon: #b86b27; --xunxing: #b85d79; --xinyang: #23684a;
+    --pass: #15803d; --warn: #b45309; --danger: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; }
+  .hero { background: linear-gradient(135deg, #131c2e 0%, #1e2d47 55%, #2b3f5e 100%); color: #fff; padding: 28px 32px; border-bottom: 4px solid #d4a359; }
+  .hero-inner { max-width: 1360px; margin: 0 auto; }
+  .hero h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: 0.3px; }
+  .hero .sub { margin: 0; color: #cbd5e1; font-size: 14px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 20px; }
+  .kpi { background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 12px 16px; }
+  .kpi .k-num { font-size: 22px; font-weight: 700; color: #f8fafc; }
+  .kpi .k-lbl { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+
+  .toolbar { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 12px 32px; }
+  .toolbar-inner { max-width: 1360px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tab-btn { border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 7px 15px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all .15s; }
+  .tab-btn:hover { border-color: #94a3b8; }
+  .tab-btn.active { background: #131c2e; color: #fff; border-color: #131c2e; }
+  .nav-links { display: flex; gap: 14px; font-size: 13px; }
+  .nav-links a { color: #334155; text-decoration: none; font-weight: 600; }
+  .nav-links a:hover { color: #0f172a; text-decoration: underline; }
+
+  .container { max-width: 1360px; margin: 24px auto 60px; padding: 0 24px; }
+  .alert-strip { background: #fff7ed; border: 1px solid #fdba74; border-left: 5px solid #ea580c; border-radius: 10px; padding: 14px 18px; margin-bottom: 24px; font-size: 13.5px; }
+  .alert-strip strong { color: #9a3412; }
+
+  .sec-title { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; margin: 32px 0 18px; }
+  .sec-title h2 { margin: 0; font-size: 19px; }
+  .sec-title span { font-size: 12.5px; color: var(--muted); }
+
+  .store-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; letter-spacing: 0.4px; color: #fff; }
+  .tag-noyeon { background: var(--noyeon); }
+  .tag-xunxing { background: var(--xunxing); }
+  .tag-xinyang { background: var(--xinyang); }
+
+  .bench-grid-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 18px; }
+  .bench-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+  .bench-card h3 { margin: 6px 0 2px; font-size: 17px; }
+  .bench-card h3 a { font-size: 12.5px; font-weight: 500; color: #2563eb; text-decoration: none; margin-left: 6px; }
+  .muted { margin: 0 0 10px; font-size: 12.5px; color: var(--muted); }
+  .swatch-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+  .swatch { display: inline-flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 4px 8px; font-size: 11.5px; }
+  .swatch i { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.15); display: inline-block; }
+  .bench-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .mini-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font-size: 12.5px; }
+  .mini-box p { margin: 4px 0 0; color: #334155; }
+  .warn-box { background: #fef2f2; border-color: #fecaca; }
+  .pdp-flow { margin-bottom: 12px; font-size: 12.5px; }
+  .flow-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+  .step-pill { background: #eef2ff; color: #1e3a8a; border: 1px solid #c7d2fe; border-radius: 6px; padding: 3px 8px; font-size: 11.5px; font-weight: 600; }
+  .arrow { color: #94a3b8; font-weight: 700; }
+  .playbook-callout { background: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #16a34a; border-radius: 8px; padding: 10px 12px; font-size: 12.8px; color: #14532d; }
+
+  .upgrade-block { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+  .upgrade-head h3 { margin: 6px 0 4px; font-size: 17px; }
+  .anchor-line { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+  .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .action-item { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .action-title { font-weight: 700; font-size: 13.5px; margin-bottom: 5px; color: #0f172a; }
+  .action-item p { margin: 0; font-size: 12.6px; color: #334155; }
+
+  .sku-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin-bottom: 22px; box-shadow: 0 2px 10px rgba(15,23,42,0.05); }
+  .sku-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .pill-a { background: #dcfce7; color: #166534; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+  .pill-b { background: #fef3c7; color: #92400e; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+  .pill-spec { background: #e0f2fe; color: #075985; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+  .pill-pass { background: #ecfdf5; color: var(--pass); border: 1px solid #86efac; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; }
+  .sku-card h3 { margin: 0 0 6px; font-size: 18px; }
+  .sku-card h3 small { font-size: 12.5px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .rationale { margin: 4px 0; font-size: 13.2px; color: #1e293b; }
+  .cat-line { margin: 4px 0 12px; font-size: 12.5px; color: var(--muted); }
+  .price-flag { color: var(--danger); font-weight: 700; }
+
+  .copy-panel { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+  .copy-row { display: grid; grid-template-columns: 165px 1fr 92px; gap: 10px; align-items: center; margin-bottom: 8px; }
+  .copy-row:last-child { margin-bottom: 0; }
+  .copy-label { font-size: 12px; font-weight: 700; color: #334155; }
+  .copy-box { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 10px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; color: #0f172a; word-break: break-word; }
+  .copy-btn { background: #1e293b; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .copy-btn:hover { background: #0f172a; }
+  .copy-btn.sm { padding: 4px 9px; font-size: 11.5px; }
+  .copy-btn.copied { background: #16a34a; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; margin-bottom: 16px; }
+  .col-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .sub-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12.8px; }
+  .attr-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; border-radius: 6px; overflow: hidden; }
+  .attr-table td { border: 1px solid var(--line); padding: 5px 8px; }
+  .sp-pre { margin: 0; white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.8px; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 10px; max-height: 295px; overflow-y: auto; }
+
+  .wireframe-section { background: #fcfcfd; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .wf-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-bottom: 8px; font-size: 12.8px; }
+  .wf-style { font-size: 11.8px; color: #475569; background: #f1f5f9; padding: 2px 8px; border-radius: 6px; }
+  .slot-group-label { font-size: 11.5px; font-weight: 700; color: #475569; margin: 10px 0 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .slot-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .slot-card { background: #fff; border: 1px solid #cbd5e1; border-top: 3px solid #2563eb; border-radius: 8px; padding: 8px; font-size: 11.5px; }
+  .slot-card.slot-d { border-top-color: #0d9488; }
+  .slot-id { display: inline-block; font-weight: 800; font-size: 11px; color: #1e3a8a; background: #eff6ff; padding: 1px 6px; border-radius: 4px; margin-bottom: 4px; }
+  .slot-card.slot-d .slot-id { color: #115e59; background: #f0fdfa; }
+  .slot-card p { margin: 0; color: #334155; line-height: 1.42; }
+
+  .sku-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 12px; color: #475569; border-top: 1px solid var(--line); padding-top: 10px; }
+  .c-class-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .c-card { background: var(--card); border: 1px solid var(--line); border-left: 5px solid #6366f1; border-radius: 12px; padding: 16px 18px; font-size: 13px; }
+  .c-card h4 { margin: 0 0 6px; font-size: 15.5px; }
+  .hidden { display: none !important; }
+  @media (max-width: 1050px) {
+    .bench-grid-wrap, .two-col, .c-class-grid, .bench-grid { grid-template-columns: 1fr; }
+    .slot-grid { grid-template-columns: repeat(3, 1fr); }
+    .copy-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>Noyeon 集团三大垂直品牌 · 可视化趋势选品与详情页改造看板（2026-12-14 试跑第 1 期）</h1>
+      <p class="sub">面护体护（Noyeon） × 女性私护（Xunxing） × 专研护发（Xinyang）｜真实独立站拆解 + 脱敏现货底座（446 SKU）+ 9/9 SalesGuard v3.1 实跑通过</p>
+      <div class="kpi-row">
+        <div class="kpi"><div class="k-num">6 大 1:1 垂直独立站</div><div class="k-lbl">Saltair / Urban Skin Rx / Musc Intime / Bushbalm+Kushae / PATTERN+Mielle / Scotch Porter</div></div>
+        <div class="kpi"><div class="k-num">9 款拟发品（8A + 1B）</div><div class="k-lbl">每店精选 3 款，100% 绑定脱敏快照真实 SKU 与整数容量</div></div>
+        <div class="kpi"><div class="k-num">9 / 9 PASS (rc=0)</div><div class="k-lbl">全量实跑 SalesGuard v3.1，0 FDA / 0 禁词 / 0 免费效果图</div></div>
+        <div class="kpi"><div class="k-num">2 项下周 C 类立项</div><div class="k-lbl">心阳「迷迭香 3 件套」+ 寻星「无香敏感肌慕斯」防拥堵排期</div></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toolbar">
+    <div class="toolbar-inner">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="filterStore('all', this)">全部三店全景</button>
+        <button class="tab-btn" onclick="filterStore('noyeon', this)">诺妍 Noyeon（面护/体护）</button>
+        <button class="tab-btn" onclick="filterStore('xunxing', this)">寻星 Xunxing（Yoni 私护）</button>
+        <button class="tab-btn" onclick="filterStore('xinyang', this)">心阳 Xinyang（专研护发）</button>
+      </div>
+      <div class="nav-links">
+        <a href="#sec-benchmarks">① 独立站包装与 PDP 拆解</a>
+        <a href="#sec-upgrade">② 现货详情页发布/翻修方向</a>
+        <a href="#sec-listings">③ 9 款 12 槽发品执行卡</a>
+        <a href="#sec-cclass">④ 下周 C 类打样排期</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="alert-strip">
+      <strong>🚨 本周硬法规雷达（PUBLIC-SOURCE）：</strong>
+      ① <strong>欧盟 (EU) 2024/996 已全面生效</strong>：曲酸（Kojic Acid）仅限面部与手部 ≤1%，<strong>身体护理产品严禁添加曲酸</strong>；α-熊果苷面霜 ≤2%、身体乳 ≤0.5% ➔ 诺妍本周主推<strong>不含曲酸的姜黄VC烟酰胺体霜/干油</strong>直吃欧盟合规红利！
+      ② <strong>美国 FDA MoCRA vs OTC 红线</strong>：心阳护发严禁写 <code>Hair Growth / Regrowth / Anti-Hair Loss / Anti-Dandruff</code>；寻星私护强制 <code>For External Use Only</code> 且 0 抗菌/治妇科病宣称。
+    </div>
+
+    <section id="sec-benchmarks">
+      <div class="sec-title">
+        <h2>一、 欧美头部标杆独立站 / 同行「包装视觉 + PDP 卖点呈现」拆解</h2>
+        <span>含真实品牌色卡、瓶型工艺、首屏至详情模块流、高频差评靶点</span>
+      </div>
+      <div class="bench-grid-wrap">
+        
+        <div class="bench-card" data-store="noyeon">
+          <div class="bench-head">
+            <div>
+              <span class="store-tag tag-noyeon">NOYEON · 面护/体护</span>
+              <h3>Saltair <a href="https://saltair.com" target="_blank" rel="noopener">↗ saltair.com</a></h3>
+              <p class="muted">欧美平价轻奢身体护理头部独立站 · <code>PUBLIC-SOURCE</code></p>
+            </div>
+          </div>
+          <div class="swatch-row"><span class="swatch"><i style="background:#8FA395;"></i><span>Sage <code>#8FA395</code></span></span><span class="swatch"><i style="background:#C47B5B;"></i><span>Terracotta <code>#C47B5B</code></span></span><span class="swatch"><i style="background:#E5D3B3;"></i><span>Warm Sand <code>#E5D3B3</code></span></span><span class="swatch"><i style="background:#8AB0C1;"></i><span>Coastal Blue <code>#8AB0C1</code></span></span></div>
+          <div class="bench-grid">
+            <div class="mini-box"><strong>📦 包装与瓶器语言</strong><p>哑光 PCR 回收塑瓶（从铝瓶升级防物流磕碰）+ 宽口易挖取体霜大罐；流畅极简曲线瓶型 + 现代圆润无衬线字体，强『浴室陈列高级感』。</p></div>
+            <div class="mini-box warn-box"><strong>🔥 竞品差评靶点</strong><p>竞品姜黄霜染黄白床单、低价发光油沾衣且化工香精刺鼻。</p></div>
+          </div>
+          <div class="pdp-flow"><strong>🖥️ 独立站 PDP 高转化模块流：</strong><div class="flow-pills"><span class="step-pill">1. 高微距膏体/油体首屏</span><span class="arrow">→</span><span class="step-pill">2. 香调金字塔（前/中/后调）</span><span class="arrow">→</span><span class="step-pill">3. 面部级功效成分卡片</span><span class="arrow">→</span><span class="step-pill">4. 沐浴+体油+体霜叠涂连带</span></div></div>
+          <div class="playbook-callout"><strong>🎯 迁移到我方现货详情页怎么做：</strong> 诺妍现货体霜/干油/啫喱油：M01-M02 直接加『30s 吸油干爽 + 白床单不染黄』微距质地；D02 加香调层次图标；D06 强制做『沐浴露→体油→体霜』高客单三件套连带。</div>
+        </div>
+        
+
+        <div class="bench-card" data-store="noyeon">
+          <div class="bench-head">
+            <div>
+              <span class="store-tag tag-noyeon">NOYEON · 面护/体护</span>
+              <h3>Urban Skin Rx <a href="https://urbanskinrx.com" target="_blank" rel="noopener">↗ urbanskinrx.com</a></h3>
+              <p class="muted">深肤色临床护肤独立站绝对标杆 · <code>PUBLIC-SOURCE</code></p>
+            </div>
+          </div>
+          <div class="swatch-row"><span class="swatch"><i style="background:#FFFFFF;"></i><span>Clinical White <code>#FFFFFF</code></span></span><span class="swatch"><i style="background:#1D3557;"></i><span>Deep Navy <code>#1D3557</code></span></span><span class="swatch"><i style="background:#E86A33;"></i><span>Even-Tone Coral <code>#E86A33</code></span></span><span class="swatch"><i style="background:#C7CCD1;"></i><span>Lab Silver <code>#C7CCD1</code></span></span></div>
+          <div class="bench-grid">
+            <div class="mini-box"><strong>📦 包装与瓶器语言</strong><p>纯白+黑字权威临床风，用高饱和色块区分功效线（Even Tone 橙 / Clear Skin 蓝）；避光真空泵与滴管保护维C活性。</p></div>
+            <div class="mini-box warn-box"><strong>🔥 竞品差评靶点</strong><p>DIY 小作坊曲酸浓度失控刺激，且 EU 2024/996 严禁身体类加曲酸。</p></div>
+          </div>
+          <div class="pdp-flow"><strong>🖥️ 独立站 PDP 高转化模块流：</strong><div class="flow-pills"><span class="step-pill">1. 痛点徽章+权威首屏</span><span class="arrow">→</span><span class="step-pill">2. 『Who Needs It』肤质适配尺</span><span class="arrow">→</span><span class="step-pill">3. 深肤色成分机理图解</span><span class="arrow">→</span><span class="step-pill">4. 3步 Routine 洁面→护理→锁水</span></div></div>
+          <div class="playbook-callout"><strong>🎯 迁移到我方现货详情页怎么做：</strong> 借其『肤质适配图标尺 + 成分机理卡』放进 M03/D02，并用无曲酸姜黄VC烟酰胺现货打欧盟体护合规牌；⚠️ 严格剔除其 Dark Spots/Acne/临床百分比等阿里高危词！</div>
+        </div>
+        
+
+        <div class="bench-card" data-store="xunxing">
+          <div class="bench-head">
+            <div>
+              <span class="store-tag tag-xunxing">XUNXING · Yoni 私护</span>
+              <h3>Musc Intime <a href="https://muscintime.fr" target="_blank" rel="noopener">↗ muscintime.fr</a></h3>
+              <p class="muted">欧洲 1:1 同频女性私密香氛护理独立站（慕斯/凝胶/油/磨砂/喷雾全线） · <code>PUBLIC-SOURCE</code></p>
+            </div>
+          </div>
+          <div class="swatch-row"><span class="swatch"><i style="background:#FFFFFF;"></i><span>Pure Silk White <code>#FFFFFF</code></span></span><span class="swatch"><i style="background:#F7E7E1;"></i><span>Soft Blush Peach <code>#F7E7E1</code></span></span><span class="swatch"><i style="background:#D4AF7A;"></i><span>Champagne Gold <code>#D4AF7A</code></span></span><span class="swatch"><i style="background:#C98E9A;"></i><span>Rose Mystik <code>#C98E9A</code></span></span></div>
+          <div class="bench-grid">
+            <div class="mini-box"><strong>📦 包装与瓶器语言</strong><p>『轻奢沙龙香氛 + 洁净私护』美学：纯白/柔粉瓶身配香槟金/玫瑰金烫金极简字体；慕斯用细腻起泡泵、喷雾用 360° 细雾喷头、油/凝胶用精致滴管瓶、磨砂用厚壁广口罐——彻底摆脱廉价药房感。</p></div>
+            <div class="mini-box warn-box"><strong>🔥 竞品差评靶点</strong><p>TikTok 低质 Yoni 贴牌高饱和土味大水果标签、辛辣精油引发刺痛、泵头无封口漏液。</p></div>
+          </div>
+          <div class="pdp-flow"><strong>🖥️ 独立站 PDP 高转化模块流：</strong><div class="flow-pills"><span class="step-pill">1. 柔光水滴/花果平铺首屏</span><span class="arrow">→</span><span class="step-pill">2. 香调金字塔（白麝香/水蜜桃/玫瑰）</span><span class="arrow">→</span><span class="step-pill">3. 温和外用与成分溯源图标</span><span class="arrow">→</span><span class="step-pill">4. 同香型 3-4 件套『Rituel』强连带</span></div></div>
+          <div class="playbook-callout"><strong>🎯 迁移到我方现货详情页怎么做：</strong> 与寻星 42 款 A 类现货（洗液10/慕斯10/油9/磨砂10/喷雾8）100% 形态重合！立刻学 Musc Intime 做『同香型家族套组（如白麝香 4 件套 / 水蜜桃 4 件套）』+ 纯白柔粉配香槟金高定标；M04 拍防漏泵头实测；⚠️ 严格剔除妇科医疗宣称，醒目印制 For External Use Only。</div>
+        </div>
+        
+
+        <div class="bench-card" data-store="xunxing">
+          <div class="bench-head">
+            <div>
+              <span class="store-tag tag-xunxing">XUNXING · Yoni 私护</span>
+              <h3>Bushbalm &amp; Kushae <a href="https://bushbalm.com" target="_blank" rel="noopener">↗ bushbalm.com</a></h3>
+              <p class="muted">北美垂直 Yoni 洗护/喷雾（Kushae）+ 比基尼油/磨砂/防内生毛（Bushbalm/Fur） · <code>PUBLIC-SOURCE</code></p>
+            </div>
+          </div>
+          <div class="swatch-row"><span class="swatch"><i style="background:#F4E6DF;"></i><span>Warm Blush <code>#F4E6DF</code></span></span><span class="swatch"><i style="background:#D9A79C;"></i><span>Soft Clay <code>#D9A79C</code></span></span><span class="swatch"><i style="background:#4A3B32;"></i><span>Apothecary Brown <code>#4A3B32</code></span></span><span class="swatch"><i style="background:#7AB8B2;"></i><span>Kushae Clean Mint <code>#7AB8B2</code></span></span></div>
+          <div class="bench-grid">
+            <div class="mini-box"><strong>📦 包装与瓶器语言</strong><p>Bushbalm/Fur：暖裸粉/琥珀避光玻璃滴管油瓶 + 浴用防滑磨砂罐；Kushae（kushae.com）：机械微泡泵 + 倒喷细雾喷头 + 透明『无添加清单』与隐秘防漏外箱。</p></div>
+            <div class="mini-box warn-box"><strong>🔥 竞品差评靶点</strong><p>普通体油厚重闷毛孔、买家不懂磨砂/精华/油顺序、敏感肌怕香精与甘油刺激。</p></div>
+          </div>
+          <div class="pdp-flow"><strong>🖥️ 独立站 PDP 高转化模块流：</strong><div class="flow-pills"><span class="step-pill">1. 微泡/油滴/颗粒微距首屏</span><span class="arrow">→</span><span class="step-pill">2. 外用部位边界图（Where to Use）</span><span class="arrow">→</span><span class="step-pill">3. Step 1-2-3 磨砂→精华→护理油</span><span class="arrow">→</span><span class="step-pill">4. 不含刺激物清单 + 套装捆绑</span></div></div>
+          <div class="playbook-callout"><strong>🎯 迁移到我方现货详情页怎么做：</strong> ① 把 Bushbalm 最高转化的『3-Step 外用流程（150ml 慕斯→磨砂→60ml 护理油 / 30ml 比基尼精华）』做成寻星 D03/D06 黄金组套；② 借 Kushae 做『清晰外用边界图（仅外周/比基尼/腋下）』+ 下周立项无香敏感版慕斯吃敏感复购盘！</div>
+        </div>
+        
+
+        <div class="bench-card" data-store="xinyang">
+          <div class="bench-head">
+            <div>
+              <span class="store-tag tag-xinyang">XINYANG · 专研护发</span>
+              <h3>PATTERN Beauty &amp; Mielle <a href="https://patternbeauty.com" target="_blank" rel="noopener">↗ patternbeauty.com</a></h3>
+              <p class="muted">3A-4C 卷发高定 + 成分护发双标杆 · <code>PUBLIC-SOURCE</code></p>
+            </div>
+          </div>
+          <div class="swatch-row"><span class="swatch"><i style="background:#C67D63;"></i><span>Pattern Terracotta <code>#C67D63</code></span></span><span class="swatch"><i style="background:#E5A93C;"></i><span>Warm Ochre <code>#E5A93C</code></span></span><span class="swatch"><i style="background:#1F5E3B;"></i><span>Mielle Rosemary <code>#1F5E3B</code></span></span><span class="swatch"><i style="background:#5C3A21;"></i><span>Batana Earth <code>#5C3A21</code></span></span></div>
+          <div class="bench-grid">
+            <div class="mini-box"><strong>📦 包装与瓶器语言</strong><p>PATTERN：暖赤陶雕塑感大罐/挤压瓶 + 英法双语大字；Mielle：强成分色系编码（迷迭香森林绿）+ 尖嘴/滴管头皮油 + 醒目防伪封口。</p></div>
+            <div class="mini-box warn-box"><strong>🔥 竞品差评靶点</strong><p>原始巴塔纳膏焦糊怪味、假货泛滥、压塌油腻；卷发啫喱干后发硬起白屑。</p></div>
+          </div>
+          <div class="pdp-flow"><strong>🖥️ 独立站 PDP 高转化模块流：</strong><div class="flow-pills"><span class="step-pill">1. 大罐/质地首图+容量强调</span><span class="arrow">→</span><span class="step-pill">2. 3A-4C 卷度适配视觉尺标</span><span class="arrow">→</span><span class="step-pill">3. 成分防伪与使用步骤卡</span><span class="arrow">→</span><span class="step-pill">4. 洗+护+发膜+啫喱全系组套</span></div></div>
+          <div class="playbook-callout"><strong>🎯 迁移到我方现货详情页怎么做：</strong> ① 心阳卷发线（300ml 啫喱等 8 款）直接把 PATTERN『3A-4C 卷度适配图』放进 M02；② 巴塔纳 2 款现货学 Mielle 做『真实 Elaeis Oleifera 溯源防伪+一冲即净』；③ 心阳 12 大新成分直接采用 Mielle 一成分一色系编码；⚠️ 0 Hair Growth/Anti-Hair Loss OTC 宣称！</div>
+        </div>
+        
+
+        <div class="bench-card" data-store="xinyang">
+          <div class="bench-head">
+            <div>
+              <span class="store-tag tag-xinyang">XINYANG · 专研护发</span>
+              <h3>Scotch Porter <a href="https://scotchporter.com" target="_blank" rel="noopener">↗ scotchporter.com</a></h3>
+              <p class="muted">男士胡须与深肤色理容独立标杆 · <code>PUBLIC-SOURCE</code></p>
+            </div>
+          </div>
+          <div class="swatch-row"><span class="swatch"><i style="background:#16213E;"></i><span>Midnight Navy <code>#16213E</code></span></span><span class="swatch"><i style="background:#1C1C1C;"></i><span>Matte Black <code>#1C1C1C</code></span></span><span class="swatch"><i style="background:#8C4A27;"></i><span>Amber Wood <code>#8C4A27</code></span></span><span class="swatch"><i style="background:#D9D9D9;"></i><span>Brushed Steel <code>#D9D9D9</code></span></span></div>
+          <div class="bench-grid">
+            <div class="mini-box"><strong>📦 包装与瓶器语言</strong><p>哑光黑/午夜蓝/深琥珀避光瓶身 + 简洁粗体硬朗无衬线排版，极强男性功能极简风（Hydrate / Nourish / Soften），与女性护发彻底隔离。</p></div>
+            <div class="mini-box warn-box"><strong>🔥 竞品差评靶点</strong><p>市面上胡须护理与女性洗护画风雷同、缺乏专业男性理容说服力。</p></div>
+          </div>
+          <div class="pdp-flow"><strong>🖥️ 独立站 PDP 高转化模块流：</strong><div class="flow-pills"><span class="step-pill">1. 哑光单瓶+滴油质感首屏</span><span class="arrow">→</span><span class="step-pill">2. 粗硬胡须干痒痛点图解</span><span class="arrow">→</span><span class="step-pill">3. 3步理容 Wash→Oil→Balm</span><span class="arrow">→</span><span class="step-pill">4. 男士全套礼盒高客单连带</span></div></div>
+          <div class="playbook-callout"><strong>🎯 迁移到我方现货详情页怎么做：</strong> 完全呼应执行方案 4.4：心阳现有 4 款胡须配方（清洁液/护发素/油/膏）及后续抹茶/生姜/阿甘胡须线，详情页强制采用深蓝/哑光黑独立男性化模板，绝不与卷发/女性线共用视觉！</div>
+        </div>
+        
+      </div>
+    </section>
+
+    <section id="sec-upgrade">
+      <div class="sec-title">
+        <h2>二、 标杆独立站呈现 ➔ 我方现货「阿里详情页发布 / 老品翻修」落地方向</h2>
+        <span>结合 catalog_3brands_public.json 真实现货盘，直接指导美工与运营改图改文案</span>
+      </div>
+      
+        <div class="upgrade-block" data-store="noyeon">
+          <div class="upgrade-head">
+            <span class="store-tag tag-noyeon">NOYEON</span>
+            <h3>诺妍 Noyeon（面护 &amp; 体护）— 详情页发布与老品翻修 4 条硬指令</h3>
+            <p class="anchor-line">📦 现货底盘锚点：51 款 A 类确认现货（重点：姜黄VC烟酰胺 9 款、VC 9 款、大米 7 款、姜黄身体 5 款、发光油膏 3 款、身体啫喱油 2 款）</p>
+          </div>
+          <div class="action-grid"><div class="action-item"><div class="action-title">1. 首图 M01-M02 改造（借 Saltair）</div><p>抛弃纯白底孤零零放一个瓶子的老模板！M01 必配『清晰实标整数容量瓶身 + 膏体/油体微距质地』，M02 必上『深肤色手臂 30 秒速吸、零假白、白床单不染黄』强视觉实证。</p></div><div class="action-item"><div class="action-title">2. 卖点视觉化（借 Urban Skin Rx）</div><p>把过去密密麻麻的英文长段落改成 2 张高信息密度图卡：M03『3 大活性物机理卡（强调无曲酸适配 EU 2024/996 体护）』+ D01『肤质/部位适配图标尺（手肘/膝盖/起白屑干肌）』。</p></div><div class="action-item"><div class="action-title">3. 老品高危清零（针对历史 Molly/主店 1 期老品）</div><p>全面清除老图瓶身与详情里残留的 `Acne / Anti-Aging / Whitening / Hydroquinone / FDA` 违禁词与跨品串图，同步修正标题容量与瓶身实标不一致（已筛出 28 条容量冲突待核）。</p></div><div class="action-item"><div class="action-title">4. B2B 转化收口（绝不搬 C 端零售 CTA）</div><p>独立站的 Subscribe &amp; Save 替换为 B2B 专属图卡：`100pcs 轻定制贴标 / 500pcs 定制包装` + `$5 样品大货 100% 冲抵` + `付款后启动 2D 效果图` + `ISO 22716 &amp; US/EU GMPC` 车间实景。</p></div></div>
+        </div>
+        
+
+        <div class="upgrade-block" data-store="xunxing">
+          <div class="upgrade-head">
+            <span class="store-tag tag-xunxing">XUNXING</span>
+            <h3>寻星 Xunxing（女性私密 Yoni）— 独立品牌视觉重塑与详情页 4 条硬指令</h3>
+            <p class="anchor-line">📦 现货底盘锚点：42 款 A 类确认现货（洗液 10 / 慕斯 10 / 护理油 9 / 磨砂膏 10 / 喷雾 8 / 比基尼防内生毛 2 — 三店现货最齐！）</p>
+          </div>
+          <div class="action-grid"><div class="action-item"><div class="action-title">1. 视觉升级为『高定轻奢私护香氛』（借 Musc Intime）</div><p>彻底告别廉价卡通水果大贴图！学 Musc Intime 用『纯白/柔粉底 + 香槟金/玫瑰金字 + 柔光水滴花果微距』包装寻星 42 款现货，并主打『同香型 4 件套（白麝香/水蜜桃：慕斯+洗液+护理油+喷雾）』拉高客单。</p></div><div class="action-item"><div class="action-title">2. 强制嵌入 Bushbalm/Fur 3-Step 组套图 + 外用边界图</div><p>在每款寻星详情页 D02/D03 固定放『外用部位边界图（仅外周/比基尼/腋下，参考 Kushae Where-to-Use）』与『3 步外用流程（慕斯洁护 → 磨砂平滑 → 60ml 护理油 / 30ml 比基尼舒缓精华）』。</p></div><div class="action-item"><div class="action-title">3. 专打 TikTok 差评建立工厂信任（借 Kushae 细节）</div><p>M02 明确展示『氨基酸+APG 温和无硫酸盐表活、不含辛辣刺激精油』；M04 专拍『机械泡沫泵锁扣 + 细雾喷头 + 防漏密封实测』，直接解决跨境买家最怕的漏液与刺痛差评。</p></div><div class="action-item"><div class="action-title">4. 铁血合规底线 + 老品跨店归口</div><p>每张主图/属性/卖点必含 `For External Use Only`；0 抗菌/治妇科病/消除异味医疗词；同步把留在诺妍旧店的桃子玫瑰等 Yoni 老品逐步迁移聚焦到寻星独立店。</p></div></div>
+        </div>
+        
+
+        <div class="upgrade-block" data-store="xinyang">
+          <div class="upgrade-head">
+            <span class="store-tag tag-xinyang">XINYANG</span>
+            <h3>心阳 Xinyang（专业护发 6 大线）— 分批发布与视觉分层 4 条硬指令</h3>
+            <p class="anchor-line">📦 现货底盘锚点：当前 2 款 A 类现货（巴塔纳洗发水 260ml / 发膜 250g）+ 9 款待核仓 B 类（巴塔纳其余 4 款 + 卷发 5 款）+ 10 大成分空白待分批开发</p>
+          </div>
+          <div class="action-grid"><div class="action-item"><div class="action-title">1. 巴塔纳现货快发（借 Mielle 防伪溯源打法）</div><p>立刻上线 260ml 洗发水 + 250g 发膜 2 期详情页！M02 突出真实 *Elaeis Oleifera* 仁油溯源与 COA 可查（专打假货痛点），M04 强调『沙龙柔和淡香 + 无硫酸盐一冲即净不压塌』反打原膏焦味油腻差评。</p></div><div class="action-item"><div class="action-title">2. 卷发线必抄 PATTERN『3A–4C 卷度适配尺标』</div><p>300ml 卷发定型啫喱（核仓后）及整个卷发 5 件套，在 M02/D01 统一挂载『3A/3C/4A/4C 卷度保湿定型匹配图』+ M04『低白屑不搓泥抓捏实测』，并用暖沙/赤陶独立卷发美学呈现。</p></div><div class="action-item"><div class="action-title">3. 全店推行 Mielle『一成分一色系编码』+ 店内二次视觉隔离</div><p>规划心阳 12 大成分新线时提前锁死色彩代码（巴塔纳=暖琥珀棕、迷迭香=森林绿、咖啡=深焙棕、阿甘=流光金、抹茶=清茶绿）；且男士胡须线严格按 Scotch Porter 午夜蓝/哑光黑独立设计，严禁混图！</p></div><div class="action-item"><div class="action-title">4. 护发/儿童双高危法规红线锁死</div><p>心阳所有公开标题、卖点、图片 0 `Hair Growth / Regrowth / Anti-Hair Loss / Anti-Dandruff` OTC 药物宣称（统一用 `Scalp Nourishing / Fuller-Looking Hair / Hair Strengthening`）；儿童线发布前必须完成儿童安全评估与年龄标注。</p></div></div>
+        </div>
+        
+    </section>
+
+    <section id="sec-listings">
+      <div class="sec-title">
+        <h2>三、 三店 9 款拟发品「12 项阿里 2 期字段 + 12 槽视觉线框」（一键复制）</h2>
+        <span>全部实跑 SalesGuard v3.1 PASS · 上架前需 Michael 填入 EXW 单价并复核瓶身实标</span>
+      </div>
+      
+        <article class="sku-card" data-store="noyeon">
+          <div class="sku-top">
+            <div class="sku-meta">
+              <span class="store-tag tag-noyeon">#01 NOYEON</span>
+              <span class="pill-a">A类 · 确认现货</span>
+              <span class="pill-spec">整数规格: 350g</span>
+              <span class="pill-pass">✓ SalesGuard PASS (rc=0)</span>
+            </div>
+            <h3>姜黄VC烟酰胺身体霜 <small><code>NY-72B20AE7FC8D</code> · Guangzhou Noyeon Biotechnology Co., Ltd.</small></h3>
+            <p class="rationale">💡 <strong>选品与反打逻辑：</strong>承接欧美非裔深肤色姜黄身体黄油爆火趋势，且不含曲酸，100% 避开欧盟 EU 2024/996 曲酸禁用于身体类产品的法规壁垒；反打 TikTok 姜黄霜染黄床单痛点。</p>
+            <p class="cat-line">📂 <strong>精准叶子类目：</strong><code>Beauty &gt; Skin Care &gt; Body Care &gt; Body Lotion &amp; Body Butter (身体乳/身体霜)</code> ｜ ⏱ 交期锁定：<code>100pcs:31天 / 500pcs:32天 / 1000pcs:33天</code> ｜ 💰 EXW：<span class="price-flag">🔴 [CONFIRM_PRICE_HERE: $XX.XX] 🔴</span></p>
+          </div>
+
+          <div class="copy-panel">
+            <div class="copy-row">
+              <div class="copy-label">主标题（102 字符 · 多语安全）</div>
+              <div class="copy-box" id="title-1">Private Label Turmeric Vitamin C Niacinamide Body Butter 350g Moisturizing Melanin Skin Glow Cream OEM</div>
+              <button class="copy-btn" onclick="copyById('title-1', this)">复制标题</button>
+            </div>
+            <div class="copy-row">
+              <div class="copy-label">3 个独立关键词</div>
+              <div class="copy-box" id="kw-1">Turmeric Vitamin C Body Butter | Private Label Melanin Skin Body Cream 350g | Niacinamide Whipped Body Butter OEM MOQ 100</div>
+              <button class="copy-btn" onclick="copyById('kw-1', this)">复制关键词</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📋 自定义属性（9 行 · 0 禁词 · 0 免费效果图）</strong>
+                <button class="copy-btn sm" onclick="copyRaw(this)" data-raw="Private Label MOQ: 100pcs Stock Jar With Custom Waterproof Label
+Custom Packaging MOQ: 500pcs Silk Screen Printing Or Custom Box
+Key Active Ingredients: Curcuma Longa Extract, Niacinamide, Vitamin C
+Target Skin Type: Dry, Dull &amp; Melanin-Rich Textured Body Skin
+Formula Standard: Without Kojic Acid, EU Body Ready Clean Base
+Pricing Term: EXW Factory Direct Wholesale Price
+Sample Policy: USD 5 In-Stock Sample (100% Bulk Order Credit)
+Factory Qualification: ISO 22716 &amp; US/EU GMPC 100k Cleanroom
+Export Documentation: COA, MSDS, EU/UK CPSR &amp; ISO 11930 Support">复制属性</button>
+              </div>
+              <table class="attr-table"><tbody><tr><td><code>Private Label MOQ</code></td><td>100pcs Stock Jar With Custom Waterproof Label</td></tr><tr><td><code>Custom Packaging MOQ</code></td><td>500pcs Silk Screen Printing Or Custom Box</td></tr><tr><td><code>Key Active Ingredients</code></td><td>Curcuma Longa Extract, Niacinamide, Vitamin C</td></tr><tr><td><code>Target Skin Type</code></td><td>Dry, Dull &amp; Melanin-Rich Textured Body Skin</td></tr><tr><td><code>Formula Standard</code></td><td>Without Kojic Acid, EU Body Ready Clean Base</td></tr><tr><td><code>Pricing Term</code></td><td>EXW Factory Direct Wholesale Price</td></tr><tr><td><code>Sample Policy</code></td><td>USD 5 In-Stock Sample (100% Bulk Order Credit)</td></tr><tr><td><code>Factory Qualification</code></td><td>ISO 22716 &amp; US/EU GMPC 100k Cleanroom</td></tr><tr><td><code>Export Documentation</code></td><td>COA, MSDS, EU/UK CPSR &amp; ISO 11930 Support</td></tr></tbody></table>
+            </div>
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📝 阿里 2 期核心卖点（1513 字符 · 纯单换行 · 0 特殊符）</strong>
+                <button class="copy-btn sm" onclick="copyById('sp-1', this)">复制卖点</button>
+              </div>
+              <pre class="sp-pre" id="sp-1">1. VELVETY MOISTURE BARRIER FOR MELANIN-RICH BODY SKIN
+Formulated for dry, dull, and ashiness-prone body skin across elbows, knees, arms, and legs. This dense 350g whipped cream melts smoothly on contact and absorbs within 30 seconds without leaving chalky residue, waxy buildup, or yellow staining on white sheets and clothing.
+2. TURMERIC VITAMIN C &amp; NIACINAMIDE RADIANCE ARCHITECTURE
+Combines Curcuma Longa Root Extract, Niacinamide, and stabilized Vitamin C in an emollient base to visibly brighten dull tone and replenish surface moisture. Crafted without kojic acid, this body butter aligns smoothly with EU Regulation 2024/996 body product requirements while preserving radiant daily glow.
+3. HIGH-VELOCITY RETAIL FIT FOR GLOBAL BEAUTY CHANNELS
+Turmeric and Vitamin C body care delivers strong 30-to-45-day repeat purchases across US, UK, EU, and African retail channels. The generous 350g jar supports high-margin DTC storefronts, TikTok Shop bundles, and beauty supply chains seeking clean, non-staining body hydration.
+4. TURNKEY 100PCS PRIVATE LABEL &amp; GMPC MANUFACTURING
+Manufactured by Guangzhou Noyeon Biotechnology Co., Ltd. in 10,000+ sqm ISO 22716 and US/EU GMPC cleanroom workshops with 12+ years of export experience. Start at 100pcs MOQ using stock 350g jars and custom waterproof 2D labels, with 2D label mockups initiated immediately after order payment confirmation. Scale at 500pcs+ for tailored scent or custom cartons, and request USD 5 stock samples credited 100% toward your bulk order.</pre>
+            </div>
+          </div>
+
+          <div class="wireframe-section">
+            <div class="wf-head">
+              <strong>🎨 12 槽视觉与详情页改造线框（1:1 1024×1024 · 0 FDA · 0 尺寸线 · 标签预留透明底金色四图标）</strong>
+              <span class="wf-style">Noyeon 面护/体护独立美学：暖金植萃临床质感，1:1 (1024x1024)，0 FDA、0 尺寸线、0 零售 CTA，标签预留透明底金色四图标</span>
+            </div>
+            <div class="slot-group-label">6 主图槽位（M01–M06）</div>
+            <div class="slot-grid"><div class="slot-card"><span class="slot-id">M01</span><p>白底或高定浅米底 350g 罐体正视实拍（瓶身清晰核对 350g 标识）+ 金黄绵密膏体挖勺特写</p></div><div class="slot-card"><span class="slot-id">M02</span><p>深肤色手臂涂抹 30 秒速吸零假白对比质感特写（无染黄织物场景暗示）</p></div><div class="slot-card"><span class="slot-id">M03</span><p>三大核心成分视觉矩阵：姜黄根精粹 + 维C + 烟酰胺（突出不含曲酸适配欧盟体护）</p></div><div class="slot-card"><span class="slot-id">M04</span><p>白色亚麻床单旁涂抹后清爽不沾衣场景图（直击 TikTok 姜黄染色差评）</p></div><div class="slot-card"><span class="slot-id">M05</span><p>100pcs 贴标轻定制 vs 500pcs 定制礼盒/丝印 B2B 合作阶梯图</p></div><div class="slot-card"><span class="slot-id">M06</span><p>诺妍 ISO 22716 / US &amp; EU GMPC 10 万级洁净车间 + 150,000+ 支日产实景</p></div></div>
+            <div class="slot-group-label">6 详情图槽位（D01–D06）</div>
+            <div class="slot-grid"><div class="slot-card slot-d"><span class="slot-id">D01</span><p>痛点共鸣：干燥起白屑（Ashiness）与粗糙暗沉关节的日常润养需求</p></div><div class="slot-card slot-d"><span class="slot-id">D02</span><p>配方机理图解：姜黄多酚 + 烟酰胺 + 脂质锁水系统温和保湿不黏腻</p></div><div class="slot-card slot-d"><span class="slot-id">D03</span><p>膏体延展性与 30s 吸收体验微距特写，对比传统厚重油腻体霜</p></div><div class="slot-card slot-d"><span class="slot-id">D04</span><p>出海合规与出口卷宗能力：COA / MSDS / CPSR / Global Regulatory Compliance（严禁出现 FDA 字样）</p></div><div class="slot-card slot-d"><span class="slot-id">D05</span><p>OEM/ODM 交付流程：选品确认 → $5 付费打样 → 付款启动 2D 效果图 → 洁净灌装发货</p></div><div class="slot-card slot-d"><span class="slot-id">D06</span><p>同系列交叉复购推荐：搭配 200ml 姜黄VC身体油与 450g 磨砂膏提升客单价</p></div></div>
+          </div>
+
+          <div class="sku-foot">
+            <span>📜 <strong>证书勾选（禁勾 FDA）：</strong>MSDS / EU/UK Cosmetic Compliance Self-Declaration / German EPR (if applicable)</span>
+            <span>🛡️ <strong>合规备忘：</strong>纯姜黄VC烟酰胺线（不含曲酸，规避 EU 2024/996 曲酸体护禁令）；0 FDA / 0 Whitening / 0 免费效果图</span>
+          </div>
+        </article>
+        
+
+        <article class="sku-card" data-store="noyeon">
+          <div class="sku-top">
+            <div class="sku-meta">
+              <span class="store-tag tag-noyeon">#02 NOYEON</span>
+              <span class="pill-a">A类 · 确认现货</span>
+              <span class="pill-spec">整数规格: 200ml</span>
+              <span class="pill-pass">✓ SalesGuard PASS (rc=0)</span>
+            </div>
+            <h3>姜黄VC烟酰胺身体油 <small><code>NY-7806904A3988</code> · Guangzhou Noyeon Biotechnology Co., Ltd.</small></h3>
+            <p class="rationale">💡 <strong>选品与反打逻辑：</strong>切入 TikTok 与 Amazon 深肤色『干爽光泽身体油』热潮，采用 C12-15 烷醇苯甲酸酯+角鲨烷+甜杏仁油干油体系，精准反打竞品『油腻沾衣沾车座』头号差评。</p>
+            <p class="cat-line">📂 <strong>精准叶子类目：</strong><code>Beauty &gt; Skin Care &gt; Body Care &gt; Body Oil (身体油/精油)</code> ｜ ⏱ 交期锁定：<code>100pcs:31天 / 500pcs:32天 / 1000pcs:33天</code> ｜ 💰 EXW：<span class="price-flag">🔴 [CONFIRM_PRICE_HERE: $XX.XX] 🔴</span></p>
+          </div>
+
+          <div class="copy-panel">
+            <div class="copy-row">
+              <div class="copy-label">主标题（103 字符 · 多语安全）</div>
+              <div class="copy-box" id="title-2">Private Label Turmeric Vitamin C Niacinamide Glow Body Oil 200ml Fast Absorbing Dry Touch Skin Care OEM</div>
+              <button class="copy-btn" onclick="copyById('title-2', this)">复制标题</button>
+            </div>
+            <div class="copy-row">
+              <div class="copy-label">3 个独立关键词</div>
+              <div class="copy-box" id="kw-2">Turmeric Glow Body Oil 200ml | Fast Absorbing Melanin Body Oil OEM | Private Label Vitamin C Body Oil 100pcs</div>
+              <button class="copy-btn" onclick="copyById('kw-2', this)">复制关键词</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📋 自定义属性（9 行 · 0 禁词 · 0 免费效果图）</strong>
+                <button class="copy-btn sm" onclick="copyRaw(this)" data-raw="Private Label MOQ: 100pcs Stock Bottle With Custom 2D Label
+Custom Packaging MOQ: 500pcs Custom Bottle Color Or Screen Print
+Key Active Ingredients: Squalane, Sweet Almond Oil, Rosehip Oil, Turmeric
+Texture Performance: Lightweight Dry-Touch, 30s Fast Absorption
+Target Skin Type: Dry, Dull &amp; Melanin-Rich Radiant Body Skin
+Sample Policy: USD 5 Stock Sample (100% Bulk Order Credit)
+Pricing Term: EXW Factory Direct Bare Wholesale Price
+Factory Qualification: ISO 22716 &amp; US/EU GMPC Certified Workshops
+Export Documentation: COA, MSDS, CPSR &amp; Global Compliance Support">复制属性</button>
+              </div>
+              <table class="attr-table"><tbody><tr><td><code>Private Label MOQ</code></td><td>100pcs Stock Bottle With Custom 2D Label</td></tr><tr><td><code>Custom Packaging MOQ</code></td><td>500pcs Custom Bottle Color Or Screen Print</td></tr><tr><td><code>Key Active Ingredients</code></td><td>Squalane, Sweet Almond Oil, Rosehip Oil, Turmeric</td></tr><tr><td><code>Texture Performance</code></td><td>Lightweight Dry-Touch, 30s Fast Absorption</td></tr><tr><td><code>Target Skin Type</code></td><td>Dry, Dull &amp; Melanin-Rich Radiant Body Skin</td></tr><tr><td><code>Sample Policy</code></td><td>USD 5 Stock Sample (100% Bulk Order Credit)</td></tr><tr><td><code>Pricing Term</code></td><td>EXW Factory Direct Bare Wholesale Price</td></tr><tr><td><code>Factory Qualification</code></td><td>ISO 22716 &amp; US/EU GMPC Certified Workshops</td></tr><tr><td><code>Export Documentation</code></td><td>COA, MSDS, CPSR &amp; Global Compliance Support</td></tr></tbody></table>
+            </div>
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📝 阿里 2 期核心卖点（1371 字符 · 纯单换行 · 0 特殊符）</strong>
+                <button class="copy-btn sm" onclick="copyById('sp-2', this)">复制卖点</button>
+              </div>
+              <pre class="sp-pre" id="sp-2">1. DRY-TOUCH SATIN GLOW WITHOUT GREASY TRANSFER
+Created for melanin-rich and dry body skin seeking luminous radiance without heavy oil slicks. This lightweight 200ml dry-touch oil glides effortlessly across shoulders, collarbones, and legs, absorbing cleanly within 30 seconds to minimize transfer onto garments and upholstery.
+2. SQUALANE, ROSEHIP &amp; BOTANICAL OIL BLEND
+Powered by C12-15 Alkyl Benzoate, Squalane, Sweet Almond Oil, and Rosehip Fruit Oil paired with Turmeric, Vitamin C, and Niacinamide to nourish rough patches and promote an even-looking healthy sheen. Balanced light botanical scent replaces the harsh synthetic perfume common in mass-market oils.
+3. IDEAL LAYERING SKU FOR HIGH-MARGIN RETAIL SETS
+Glow body oils rank among the strongest cross-sell companions for whipped body butters and exfoliating scrubs on Amazon, TikTok Shop, and independent DTC storefronts. The sleek 200ml bottle elevates shelf presence and drives steady replenishment orders.
+4. LOW MOQ PRIVATE LABEL &amp; EXPORT-READY PRODUCTION
+Produced by Guangzhou Noyeon Biotechnology Co., Ltd. in ISO 22716 and US/EU GMPC Class 100,000 cleanrooms. Launch quickly at 100pcs MOQ with stock 200ml bottles and waterproof 2D labels, with custom 2D label mockups starting right after order payment confirmation. Full 500pcs+ customization and USD 5 refundable samples are available upon request.</pre>
+            </div>
+          </div>
+
+          <div class="wireframe-section">
+            <div class="wf-head">
+              <strong>🎨 12 槽视觉与详情页改造线框（1:1 1024×1024 · 0 FDA · 0 尺寸线 · 标签预留透明底金色四图标）</strong>
+              <span class="wf-style">Noyeon 面护/体护独立美学：清透琥珀光泽干油质感，1:1 (1024x1024)，0 FDA、0 尺寸线、0 零售 CTA，预留透明底金色四图标</span>
+            </div>
+            <div class="slot-group-label">6 主图槽位（M01–M06）</div>
+            <div class="slot-grid"><div class="slot-card"><span class="slot-id">M01</span><p>200ml 琥珀金身体油直立白底图（清晰实标 200ml）+ 流动清透油滴光影</p></div><div class="slot-card"><span class="slot-id">M02</span><p>深肤色肩颈与手臂涂抹后自然缎面高光特写（无油腻反光、不泛白灰）</p></div><div class="slot-card"><span class="slot-id">M03</span><p>四大干油植萃矩阵：角鲨烷 + 甜杏仁油 + 玫瑰果油 + 姜黄VC精粹</p></div><div class="slot-card"><span class="slot-id">M04</span><p>清爽不沾衣测试视觉（对比传统厚重矿物油的黏腻感）</p></div><div class="slot-card"><span class="slot-id">M05</span><p>100pcs 轻定制防水标 + 500pcs 定制礼盒/瓶身工艺方案</p></div><div class="slot-card"><span class="slot-id">M06</span><p>诺妍 10 万级 GMPC 洁净车间与全球出口资质图</p></div></div>
+            <div class="slot-group-label">6 详情图槽位（D01–D06）</div>
+            <div class="slot-grid"><div class="slot-card slot-d"><span class="slot-id">D01</span><p>解决海外买家头号痛点：告别传统发光油粘衣服、香味刺鼻、瓶身廉价感</p></div><div class="slot-card slot-d"><span class="slot-id">D02</span><p>清透干油配方科技：C12-15 润肤酯协同角鲨烷实现 30 秒轻盈成膜锁水</p></div><div class="slot-card slot-d"><span class="slot-id">D03</span><p>叠涂指南：浴后湿肤单涂或叠加 350g 姜黄身体霜打造全天候缎面光泽</p></div><div class="slot-card slot-d"><span class="slot-id">D04</span><p>全球合规支持：COA / MSDS / EU &amp; UK CPSR / Global Regulatory Compliance</p></div><div class="slot-card slot-d"><span class="slot-id">D05</span><p>标准打样与交付流程（$5 样品大货冲抵，成交付款后启动 2D 效果图）</p></div><div class="slot-card slot-d"><span class="slot-id">D06</span><p>套组营销建议：姜黄VC沐浴露 + 磨砂膏 + 200ml 身体油高毛利三件套</p></div></div>
+          </div>
+
+          <div class="sku-foot">
+            <span>📜 <strong>证书勾选（禁勾 FDA）：</strong>MSDS / EU/UK Cosmetic Compliance Self-Declaration / German EPR (if applicable)</span>
+            <span>🛡️ <strong>合规备忘：</strong>干油体系突出快速吸收与非染色体验；严禁写 Whitening / FDA</span>
+          </div>
+        </article>
+        
+
+        <article class="sku-card" data-store="noyeon">
+          <div class="sku-top">
+            <div class="sku-meta">
+              <span class="store-tag tag-noyeon">#03 NOYEON</span>
+              <span class="pill-a">A类 · 确认现货</span>
+              <span class="pill-spec">整数规格: 150ml</span>
+              <span class="pill-pass">✓ SalesGuard PASS (rc=0)</span>
+            </div>
+            <h3>香草谷胱甘肽身体啫喱油 <small><code>NY-86E2FB5564BE</code> · Guangzhou Noyeon Biotechnology Co., Ltd.</small></h3>
+            <p class="rationale">💡 <strong>选品与反打逻辑：</strong>押注 2026 欧美 TikTok『Glass-Skin Body Glaze / Gel Oil』与美食调暖香草趋势，啫喱油质地零滴漏、高颜值，区别于常规液态油。</p>
+            <p class="cat-line">📂 <strong>精准叶子类目：</strong><code>Beauty &gt; Skin Care &gt; Body Care &gt; Body Oil (身体油/身体啫喱油)</code> ｜ ⏱ 交期锁定：<code>100pcs:31天 / 500pcs:32天 / 1000pcs:33天</code> ｜ 💰 EXW：<span class="price-flag">🔴 [CONFIRM_PRICE_HERE: $XX.XX] 🔴</span></p>
+          </div>
+
+          <div class="copy-panel">
+            <div class="copy-row">
+              <div class="copy-label">主标题（105 字符 · 多语安全）</div>
+              <div class="copy-box" id="title-3">OEM Vanilla Glutathione Luminous Body Gel Oil 150ml Non-Drip Moisturizing Radiant Skin Care Private Label</div>
+              <button class="copy-btn" onclick="copyById('title-3', this)">复制标题</button>
+            </div>
+            <div class="copy-row">
+              <div class="copy-label">3 个独立关键词</div>
+              <div class="copy-box" id="kw-3">Vanilla Glutathione Body Gel Oil | Luminous Body Glow Jelly Oil 150ml | Private Label Body Glaze Oil OEM</div>
+              <button class="copy-btn" onclick="copyById('kw-3', this)">复制关键词</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📋 自定义属性（9 行 · 0 禁词 · 0 免费效果图）</strong>
+                <button class="copy-btn sm" onclick="copyRaw(this)" data-raw="Private Label MOQ: 100pcs Stock Bottle With Waterproof 2D Label
+Custom Packaging MOQ: 500pcs Custom Scent, Bottle Or Retail Carton
+Key Active Ingredients: Glutathione, Camellia Oil, Squalane, Oat Oil
+Texture Format: No-Mess Gel-to-Oil Cushioning Body Glaze
+Scent Direction: Warm Gourmand Vanilla Soft Botanical Note
+Sample Policy: USD 5 In-Stock Sample (100% Bulk Order Credit)
+Pricing Term: EXW Factory Direct Wholesale Bare Price
+Factory Qualification: ISO 22716 &amp; US/EU GMPC 100k Cleanroom
+Export Compliance: Full COA, MSDS &amp; Global Compliance Dossiers">复制属性</button>
+              </div>
+              <table class="attr-table"><tbody><tr><td><code>Private Label MOQ</code></td><td>100pcs Stock Bottle With Waterproof 2D Label</td></tr><tr><td><code>Custom Packaging MOQ</code></td><td>500pcs Custom Scent, Bottle Or Retail Carton</td></tr><tr><td><code>Key Active Ingredients</code></td><td>Glutathione, Camellia Oil, Squalane, Oat Oil</td></tr><tr><td><code>Texture Format</code></td><td>No-Mess Gel-to-Oil Cushioning Body Glaze</td></tr><tr><td><code>Scent Direction</code></td><td>Warm Gourmand Vanilla Soft Botanical Note</td></tr><tr><td><code>Sample Policy</code></td><td>USD 5 In-Stock Sample (100% Bulk Order Credit)</td></tr><tr><td><code>Pricing Term</code></td><td>EXW Factory Direct Wholesale Bare Price</td></tr><tr><td><code>Factory Qualification</code></td><td>ISO 22716 &amp; US/EU GMPC 100k Cleanroom</td></tr><tr><td><code>Export Compliance</code></td><td>Full COA, MSDS &amp; Global Compliance Dossiers</td></tr></tbody></table>
+            </div>
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📝 阿里 2 期核心卖点（1340 字符 · 纯单换行 · 0 特殊符）</strong>
+                <button class="copy-btn sm" onclick="copyById('sp-3', this)">复制卖点</button>
+              </div>
+              <pre class="sp-pre" id="sp-3">1. NO-DRIP GEL-TO-OIL TEXTURE FOR GLASS-SKIN RADIANCE
+Designed for modern body-care routines demanding effortless high-gloss hydration without runny oil spills. This 150ml cushioned gel oil melts smoothly upon skin contact, sealing in post-shower moisture and helping dry melanin-rich skin appear supple, luminous, and velvet-smooth.
+2. GLUTATHIONE, CAMELLIA, SQUALANE &amp; OAT KERNEL COMPLEX
+Blends Glutathione with Camellia Oleifera Seed Oil, Squalane, Sunflower Seed Oil, and Avena Sativa Kernel Oil to cushion dry barriers and refine dull surface texture. Finished with a warm, comforting vanilla profile that avoids harsh chemical odors.
+3. VIRAL TIKTOK &amp; GIFTING APPEAL WITH HIGH REPEAT RATE
+Body glaze and jelly oil formats stand out immediately in short-form video demonstrations thanks to their crystal-clear bounce and instant satin finish. The portable 150ml format works seamlessly as a hero solo SKU or luxury holiday gift-box addition.
+4. SCALABLE OEM/ODM MANUFACTURING FROM 100PCS
+Produced by Guangzhou Noyeon Biotechnology Co., Ltd. under ISO 22716 and US/EU GMPC standards. Launch fast at 100pcs MOQ using stock 150ml containers and waterproof custom brand labels, with 2D mockup production starting right after order payment confirmation. Request a USD 5 stock sample (100% credited on bulk orders) to test texture firsthand.</pre>
+            </div>
+          </div>
+
+          <div class="wireframe-section">
+            <div class="wf-head">
+              <strong>🎨 12 槽视觉与详情页改造线框（1:1 1024×1024 · 0 FDA · 0 尺寸线 · 标签预留透明底金色四图标）</strong>
+              <span class="wf-style">Noyeon 面护/体护独立美学：晶莹香草琥珀啫喱油高定感，1:1 (1024x1024)，0 FDA、0 尺寸线、0 零售 CTA，预留透明底金色四图标</span>
+            </div>
+            <div class="slot-group-label">6 主图槽位（M01–M06）</div>
+            <div class="slot-grid"><div class="slot-card"><span class="slot-id">M01</span><p>150ml 透明瓶身晶莹啫喱油正视图（瓶身清晰实标 150ml）+ 凝露化油挂壁微距</p></div><div class="slot-card"><span class="slot-id">M02</span><p>指尖取用不滴落（No-Drip Gel-to-Oil）一抹化水光特写</p></div><div class="slot-card"><span class="slot-id">M03</span><p>四大奢润成分视觉：谷胱甘肽 + 山茶籽油 + 角鲨烷 + 燕麦仁油</p></div><div class="slot-card"><span class="slot-id">M04</span><p>香草暖香氛围 + 深肤色沐浴后锁水缎面高光场景</p></div><div class="slot-card"><span class="slot-id">M05</span><p>100pcs 现货贴标与 500pcs 定制香调/礼盒 B2B 方案对比</p></div><div class="slot-card"><span class="slot-id">M06</span><p>诺妍 12+ 年出口智造与 ISO 22716 / GMPC 洁净车间实景</p></div></div>
+            <div class="slot-group-label">6 详情图槽位（D01–D06）</div>
+            <div class="slot-grid"><div class="slot-card slot-d"><span class="slot-id">D01</span><p>短视频爆品形态解析：为什么 Gel Oil 在 TikTok 转化率远高于普通液态油</p></div><div class="slot-card slot-d"><span class="slot-id">D02</span><p>三重植萃锁水脂质矩阵，深层安抚干燥粗糙肌并拒绝黏腻厚重</p></div><div class="slot-card slot-d"><span class="slot-id">D03</span><p>多场景用法：日常浴后封水、约会露肤提亮、高客单礼盒核心爆品</p></div><div class="slot-card slot-d"><span class="slot-id">D04</span><p>完整出口资料：COA / MSDS / EU &amp; UK CPSR / Global Regulatory Compliance</p></div><div class="slot-card slot-d"><span class="slot-id">D05</span><p>标准交易链路：$5 样品测评 → 确认规格付款 → 启动 2D 效果图与大货灌装</p></div><div class="slot-card slot-d"><span class="slot-id">D06</span><p>系列搭配：同香型香草身体护理或发光油膏组套方案</p></div></div>
+          </div>
+
+          <div class="sku-foot">
+            <span>📜 <strong>证书勾选（禁勾 FDA）：</strong>MSDS / EU/UK Cosmetic Compliance Self-Declaration / German EPR (if applicable)</span>
+            <span>🛡️ <strong>合规备忘：</strong>严禁使用 Whitening / Bleach 描述谷胱甘肽，统一用 Luminous / Radiant；0 免费效果图承诺</span>
+          </div>
+        </article>
+        
+
+        <article class="sku-card" data-store="xunxing">
+          <div class="sku-top">
+            <div class="sku-meta">
+              <span class="store-tag tag-xunxing">#04 XUNXING</span>
+              <span class="pill-a">A类 · 确认现货</span>
+              <span class="pill-spec">整数规格: 150ml</span>
+              <span class="pill-pass">✓ SalesGuard PASS (rc=0)</span>
+            </div>
+            <h3>水蜜桃私处慕斯 <small><code>NY-24C198921276</code> · Guangzhou Xunxing Biotechnology Co., Ltd.</small></h3>
+            <p class="rationale">💡 <strong>选品与反打逻辑：</strong>1:1 对标欧洲爆火垂直站 Musc Intime（Mousse Nettoyante Intime）与北美 Kushae 温和私密慕斯；采用氨基酸+APG 无硫酸盐自起泡体系，不含辛辣精油，直击 TikTok 私密洗液『刺痛烧灼』与『漏液』痛点。</p>
+            <p class="cat-line">📂 <strong>精准叶子类目：</strong><code>Beauty &gt; Personal Care &gt; Feminine Hygiene &gt; Intimate Wash (女性私处洗液/私密慕斯)</code> ｜ ⏱ 交期锁定：<code>100pcs:31天 / 500pcs:32天 / 1000pcs:33天</code> ｜ 💰 EXW：<span class="price-flag">🔴 [CONFIRM_PRICE_HERE: $XX.XX] 🔴</span></p>
+          </div>
+
+          <div class="copy-panel">
+            <div class="copy-row">
+              <div class="copy-label">主标题（97 字符 · 多语安全）</div>
+              <div class="copy-box" id="title-4">Private Label Peach Yoni Foaming Wash 150ml Mild External Intimate Cleanser Gentle Daily Care OEM</div>
+              <button class="copy-btn" onclick="copyById('title-4', this)">复制标题</button>
+            </div>
+            <div class="copy-row">
+              <div class="copy-label">3 个独立关键词</div>
+              <div class="copy-box" id="kw-4">Peach Yoni Foaming Wash 150ml | Private Label Feminine Intimate Mousse | Gentle External Yoni Cleanser OEM 100pcs</div>
+              <button class="copy-btn" onclick="copyById('kw-4', this)">复制关键词</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📋 自定义属性（9 行 · 0 禁词 · 0 免费效果图）</strong>
+                <button class="copy-btn sm" onclick="copyRaw(this)" data-raw="Private Label MOQ: 100pcs Stock Foaming Bottle With 2D Label
+Custom Packaging MOQ: 500pcs Custom Scent, Pump Bottle Or Box
+Usage Direction: For External Use Only, Daily Gentle Rinse
+Mild Cleansing Base: APG Glucoside &amp; Amino Acid Surfactant System
+Formula Profile: Gentle Amino Acid Base, Mild Balanced Rinse
+Pricing Term: EXW Factory Direct Wholesale Bare Price
+Sample Policy: USD 5 Stock Sample (100% Bulk Order Credit)
+Production Standard: ISO 22716 &amp; US/EU GMPC 100k Cleanroom
+Export Documentation: COA, MSDS &amp; Global Compliance Support">复制属性</button>
+              </div>
+              <table class="attr-table"><tbody><tr><td><code>Private Label MOQ</code></td><td>100pcs Stock Foaming Bottle With 2D Label</td></tr><tr><td><code>Custom Packaging MOQ</code></td><td>500pcs Custom Scent, Pump Bottle Or Box</td></tr><tr><td><code>Usage Direction</code></td><td>For External Use Only, Daily Gentle Rinse</td></tr><tr><td><code>Mild Cleansing Base</code></td><td>APG Glucoside &amp; Amino Acid Surfactant System</td></tr><tr><td><code>Formula Profile</code></td><td>Gentle Amino Acid Base, Mild Balanced Rinse</td></tr><tr><td><code>Pricing Term</code></td><td>EXW Factory Direct Wholesale Bare Price</td></tr><tr><td><code>Sample Policy</code></td><td>USD 5 Stock Sample (100% Bulk Order Credit)</td></tr><tr><td><code>Production Standard</code></td><td>ISO 22716 &amp; US/EU GMPC 100k Cleanroom</td></tr><tr><td><code>Export Documentation</code></td><td>COA, MSDS &amp; Global Compliance Support</td></tr></tbody></table>
+            </div>
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📝 阿里 2 期核心卖点（1432 字符 · 纯单换行 · 0 特殊符）</strong>
+                <button class="copy-btn sm" onclick="copyById('sp-4', this)">复制卖点</button>
+              </div>
+              <pre class="sp-pre" id="sp-4">1. CLOUD-SOFT EXTERNAL FOAMING CLEANSER FOR DAILY FRESHNESS
+Formulated strictly for external use only to provide gentle daily cleansing across the outer intimate area and bikini line. This ready-to-use 150ml self-foaming mousse dispenses airy micro-bubbles that rinse cleanly without rubbing friction, tight dryness, or harsh tingling sensations.
+2. MILD AMINO ACID &amp; PLANT GLUCOSIDE SYSTEM WITHOUT HARSH IRRITANTS
+Built around Caprylyl/Capryl Glucoside, Sodium Lauroyl Sarcosinate, Sodium Cocoyl Glycinate, and Propanediol to deliver ultra-mild cleansing suited for delicate external skin. Free from sulfates and overpowering spicy essential oils commonly criticized in viral washes for causing discomfort.
+3. STRONG REPEAT DEMAND FOR FEMININE SELF-CARE BRANDS
+Self-foaming peach yoni cleansers enjoy rapid adoption across TikTok Shop, Amazon, and boutique women-led wellness stores thanks to their approachable fruit note and effortless pump format. Pairs naturally with matching 60ml yoni oil and 120ml refreshing spray for higher bundle value.
+4. DEDICATED YONI CARE OEM PARTNER FROM 100PCS MOQ
+Supplied by Guangzhou Xunxing Biotechnology Co., Ltd. with ISO 22716 and US/EU GMPC cleanroom production and strict leak-resistant sealing checks. Start at 100pcs MOQ with stock 150ml foam pumps and waterproof 2D labels; 2D mockups begin right after order payment confirmation, and USD 5 stock samples credit 100% toward bulk orders.</pre>
+            </div>
+          </div>
+
+          <div class="wireframe-section">
+            <div class="wf-head">
+              <strong>🎨 12 槽视觉与详情页改造线框（1:1 1024×1024 · 0 FDA · 0 尺寸线 · 标签预留透明底金色四图标）</strong>
+              <span class="wf-style">Xunxing 寻星私护独立美学：柔和淡蜜桃粉+奶油白极简亲肤风（严禁与诺妍/心阳共用模板），1:1 (1024x1024)，0 FDA、0 尺寸线、0 零售 CTA，强制醒目呈现 For External Use Only，预留透明底金色四图标</span>
+            </div>
+            <div class="slot-group-label">6 主图槽位（M01–M06）</div>
+            <div class="slot-grid"><div class="slot-card"><span class="slot-id">M01</span><p>150ml 泡沫泵瓶正视图（瓶身清晰实标 150ml 与 For external use only）+ 绵密云朵泡沫特写</p></div><div class="slot-card"><span class="slot-id">M02</span><p>温和氨基酸+APG 植萃表活图解（突出无 SLS、无刺激性辛辣精油）</p></div><div class="slot-card"><span class="slot-id">M03</span><p>日常外用场景图标：经期前后、运动后、每日沐浴清爽温和洁护</p></div><div class="slot-card"><span class="slot-id">M04</span><p>防漏泵头锁扣与密封质检特写（直击 Amazon/TikTok 漏液无封口差评）</p></div><div class="slot-card"><span class="slot-id">M05</span><p>寻星全系列 Yoni 香型矩阵预览（水蜜桃/西瓜/蓝莓/香草/麝香等 10+ 现货香型）</p></div><div class="slot-card"><span class="slot-id">M06</span><p>100pcs 轻定制贴标方案 + ISO 22716 / GMPC 洁净灌装实力</p></div></div>
+            <div class="slot-group-label">6 详情图槽位（D01–D06）</div>
+            <div class="slot-grid"><div class="slot-card slot-d"><span class="slot-id">D01</span><p>为什么温和微泡慕斯成为欧美女性私密日常护理首选：减少摩擦、一冲即净</p></div><div class="slot-card slot-d"><span class="slot-id">D02</span><p>成分温和性剖析：氨基酸表活协同植物葡糖苷，洗后柔润不紧绷（明确标注仅限外用）</p></div><div class="slot-card slot-d"><span class="slot-id">D03</span><p>严格区分外用日常护理边界，规避过重香精刺激痛点</p></div><div class="slot-card slot-d"><span class="slot-id">D04</span><p>出口合规资料支持：COA / MSDS / Global Regulatory Compliance（0 FDA / 0 抗菌治病词）</p></div><div class="slot-card slot-d"><span class="slot-id">D05</span><p>B2B 合作流程：$5 样品体验 → 确认香型规格付款 → 启动 2D 标签效果图 → 排产交付</p></div><div class="slot-card slot-d"><span class="slot-id">D06</span><p>连带组套推荐：150ml 慕斯 + 60ml 护理油 + 120ml 喷雾高毛利私护三件套</p></div></div>
+          </div>
+
+          <div class="sku-foot">
+            <span>📜 <strong>证书勾选（禁勾 FDA）：</strong>MSDS / EU/UK Cosmetic Compliance Self-Declaration / German EPR (if applicable)</span>
+            <span>🛡️ <strong>合规备忘：</strong>强制标注 For external use only；0 Antibacterial / 0 Antifungal / 0 Cure BV/Yeast / 不硬套固定 pH 承诺零刺激</span>
+          </div>
+        </article>
+        
+
+        <article class="sku-card" data-store="xunxing">
+          <div class="sku-top">
+            <div class="sku-meta">
+              <span class="store-tag tag-xunxing">#05 XUNXING</span>
+              <span class="pill-a">A类 · 确认现货</span>
+              <span class="pill-spec">整数规格: 60ml</span>
+              <span class="pill-pass">✓ SalesGuard PASS (rc=0)</span>
+            </div>
+            <h3>麝香私处护理油 <small><code>NY-AAF49E7936A4</code> · Guangzhou Xunxing Biotechnology Co., Ltd.</small></h3>
+            <p class="rationale">💡 <strong>选品与反打逻辑：</strong>切入欧美与法语圈（Musc Intime）高溢价日常外用私密油赛道；角鲨烷+甘草酸钾舒缓体系，兼顾剃毛后外阴周与比基尼区干燥安抚，极高毛利。</p>
+            <p class="cat-line">📂 <strong>精准叶子类目：</strong><code>Beauty &gt; Personal Care &gt; Feminine Hygiene &gt; Intimate Care Oil (女性私密护理油)</code> ｜ ⏱ 交期锁定：<code>100pcs:31天 / 500pcs:32天 / 1000pcs:33天</code> ｜ 💰 EXW：<span class="price-flag">🔴 [CONFIRM_PRICE_HERE: $XX.XX] 🔴</span></p>
+          </div>
+
+          <div class="copy-panel">
+            <div class="copy-row">
+              <div class="copy-label">主标题（96 字符 · 多语安全）</div>
+              <div class="copy-box" id="title-5">Private Label Musk Yoni Care Oil 60ml Soothing External Intimate Moisturizing Oil Gentle OEM ODM</div>
+              <button class="copy-btn" onclick="copyById('title-5', this)">复制标题</button>
+            </div>
+            <div class="copy-row">
+              <div class="copy-label">3 个独立关键词</div>
+              <div class="copy-box" id="kw-5">Musk Yoni Care Oil 60ml | Private Label External Intimate Oil | Huile Intime Musc Yoni Oil OEM 100pcs</div>
+              <button class="copy-btn" onclick="copyById('kw-5', this)">复制关键词</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📋 自定义属性（9 行 · 0 禁词 · 0 免费效果图）</strong>
+                <button class="copy-btn sm" onclick="copyRaw(this)" data-raw="Private Label MOQ: 100pcs Stock Dropper Bottle With 2D Label
+Custom Packaging MOQ: 500pcs Custom Scent, Frosted Bottle Or Box
+Usage Boundary: For External Use Only (Outer Intimate &amp; Bikini)
+Key Active Ingredients: Squalane, Potassium Glycyrrhizate, Hyaluronate
+Scent Profile: Soft Clean White Musk Daily Botanical Note
+Sample Policy: USD 5 Stock Sample (100% Bulk Order Credit)
+Pricing Term: EXW Factory Direct Wholesale Bare Price
+Production Standard: ISO 22716 &amp; US/EU GMPC 100k Cleanroom
+Export Support: COA, MSDS &amp; Global Compliance Documentation">复制属性</button>
+              </div>
+              <table class="attr-table"><tbody><tr><td><code>Private Label MOQ</code></td><td>100pcs Stock Dropper Bottle With 2D Label</td></tr><tr><td><code>Custom Packaging MOQ</code></td><td>500pcs Custom Scent, Frosted Bottle Or Box</td></tr><tr><td><code>Usage Boundary</code></td><td>For External Use Only (Outer Intimate &amp; Bikini)</td></tr><tr><td><code>Key Active Ingredients</code></td><td>Squalane, Potassium Glycyrrhizate, Hyaluronate</td></tr><tr><td><code>Scent Profile</code></td><td>Soft Clean White Musk Daily Botanical Note</td></tr><tr><td><code>Sample Policy</code></td><td>USD 5 Stock Sample (100% Bulk Order Credit)</td></tr><tr><td><code>Pricing Term</code></td><td>EXW Factory Direct Wholesale Bare Price</td></tr><tr><td><code>Production Standard</code></td><td>ISO 22716 &amp; US/EU GMPC 100k Cleanroom</td></tr><tr><td><code>Export Support</code></td><td>COA, MSDS &amp; Global Compliance Documentation</td></tr></tbody></table>
+            </div>
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📝 阿里 2 期核心卖点（1435 字符 · 纯单换行 · 0 特殊符）</strong>
+                <button class="copy-btn sm" onclick="copyById('sp-5', this)">复制卖点</button>
+              </div>
+              <pre class="sp-pre" id="sp-5">1. SOOTHING EXTERNAL HYDRATION WITH SOFT WHITE MUSK
+Crafted strictly for external use only on the bikini line, outer intimate skin, and post-shave zones prone to dryness and friction. This lightweight 60ml botanical oil absorbs smoothly without sticky heaviness, leaving delicate outer skin feeling soft, calm, and delicately scented with clean musk.
+2. SQUALANE &amp; POTASSIUM GLYCYRRHIZATE COMFORT COMPLEX
+Formulated with Squalane, Sesbania Grandiflora Seed Oil, Potassium Glycyrrhizate, and Sodium Hyaluronate to replenish outer moisture barriers and soothe post-grooming tightness. Engineered to avoid harsh mint or heavy perfume blends that trigger stinging on sensitive external skin.
+3. HIGH-MARGIN HERO SKU ACROSS US, FRENCH &amp; MIDDLE EAST MARKETS
+Musk-scented external intimate oils command strong retail pricing across US boutiques, French-speaking European channels, and Middle Eastern beauty stores. Its compact 60ml glass dropper format lowers international air freight cost while pairing seamlessly with yoni foaming wash.
+4. TURNKEY XUNXING PRIVATE LABEL STARTING AT 100PCS
+Supplied by Guangzhou Xunxing Biotechnology Co., Ltd. under ISO 22716 and US/EU GMPC cleanroom quality controls. Start at 100pcs MOQ using stock 60ml bottles and waterproof 2D labels, with custom 2D mockups initiated immediately after order payment confirmation. Request USD 5 stock samples (100% bulk order credit) to evaluate oil clarity and scent.</pre>
+            </div>
+          </div>
+
+          <div class="wireframe-section">
+            <div class="wf-head">
+              <strong>🎨 12 槽视觉与详情页改造线框（1:1 1024×1024 · 0 FDA · 0 尺寸线 · 标签预留透明底金色四图标）</strong>
+              <span class="wf-style">Xunxing 寻星私护独立美学：纯净珍珠白+柔和香槟金微奢感，1:1 (1024x1024)，0 FDA、0 尺寸线、0 零售 CTA，强制呈现 For External Use Only，预留透明底金色四图标</span>
+            </div>
+            <div class="slot-group-label">6 主图槽位（M01–M06）</div>
+            <div class="slot-grid"><div class="slot-card"><span class="slot-id">M01</span><p>60ml 精致滴管瓶正视图（瓶身清晰实标 60ml 与 For external use only）+ 轻透油滴特写</p></div><div class="slot-card"><span class="slot-id">M02</span><p>核心舒润成分矩阵：角鲨烷 + 甘草酸钾 + 透明质酸钠（突出无厚重黏腻与温和亲肤）</p></div><div class="slot-card"><span class="slot-id">M03</span><p>柔和白麝香调氛围意象（纯净白棉/柔花灵感，契合欧美与法语区 Musc Intime 审美）</p></div><div class="slot-card"><span class="slot-id">M04</span><p>精准外用场景引导：比基尼区浴后/剃毛后外用保湿安抚</p></div><div class="slot-card"><span class="slot-id">M05</span><p>严格防漏滴管封口与 100pcs 轻定制 / 500pcs 礼盒定制方案</p></div><div class="slot-card"><span class="slot-id">M06</span><p>寻星专属私护生产洁净标准与全球出口合规资质图</p></div></div>
+            <div class="slot-group-label">6 详情图槽位（D01–D06）</div>
+            <div class="slot-grid"><div class="slot-card slot-d"><span class="slot-id">D01</span><p>欧美及法语市场 Musc Intime 高溢价爆品机会与轻小件低空运成本优势</p></div><div class="slot-card slot-d"><span class="slot-id">D02</span><p>角鲨烷仿生皮脂修护机理：柔和锁水、缓解剃毛后干涩摩擦感</p></div><div class="slot-card slot-d"><span class="slot-id">D03</span><p>外用安全使用指南（仅涂抹于外周及比基尼区，严禁内用）</p></div><div class="slot-card slot-d"><span class="slot-id">D04</span><p>完整出口资料：COA / MSDS / Global Regulatory Compliance（0 FDA / 0 医疗词）</p></div><div class="slot-card slot-d"><span class="slot-id">D05</span><p>打样与下单流程：$5 现货样测评 → 确认下单付款 → 启动 2D 标签效果图</p></div><div class="slot-card slot-d"><span class="slot-id">D06</span><p>高复购私护四件套组合建议：麝香慕斯 + 麝香洗液 + 60ml 护理油 + 120ml 喷雾</p></div></div>
+          </div>
+
+          <div class="sku-foot">
+            <span>📜 <strong>证书勾选（禁勾 FDA）：</strong>MSDS / EU/UK Cosmetic Compliance Self-Declaration / German EPR (if applicable)</span>
+            <span>🛡️ <strong>合规备忘：</strong>主标题控制 96 字符，预留法语/阿语多语种自动翻译安全空间；强制 For external use only，0 杀菌治病宣称</span>
+          </div>
+        </article>
+        
+
+        <article class="sku-card" data-store="xunxing">
+          <div class="sku-top">
+            <div class="sku-meta">
+              <span class="store-tag tag-xunxing">#06 XUNXING</span>
+              <span class="pill-a">A类 · 确认现货</span>
+              <span class="pill-spec">整数规格: 30ml</span>
+              <span class="pill-pass">✓ SalesGuard PASS (rc=0)</span>
+            </div>
+            <h3>比基尼区防内生毛精华液 <small><code>NY-72F473A72AC8</code> · Guangzhou Xunxing Biotechnology Co., Ltd.</small></h3>
+            <p class="rationale">💡 <strong>选品与反打逻辑：</strong>承接 Bushbalm / Fur 引爆的比基尼区剃毛后防毛囊倒生与平滑护肤超级刚需；透明质酸+洋甘菊+金缕梅舒缓体系，为寻星开拓高转化私护延伸线。</p>
+            <p class="cat-line">📂 <strong>精准叶子类目：</strong><code>Beauty &gt; Personal Care &gt; Feminine Hygiene &gt; Bikini &amp; Post-Shave Care Serum (比基尼区/剃毛后护理精华)</code> ｜ ⏱ 交期锁定：<code>100pcs:31天 / 500pcs:32天 / 1000pcs:33天</code> ｜ 💰 EXW：<span class="price-flag">🔴 [CONFIRM_PRICE_HERE: $XX.XX] 🔴</span></p>
+          </div>
+
+          <div class="copy-panel">
+            <div class="copy-row">
+              <div class="copy-label">主标题（99 字符 · 多语安全）</div>
+              <div class="copy-box" id="title-6">OEM Bikini Line Post-Shave Soothing Serum 30ml Smooth Skin Care For Ingrown Hair Area Private Label</div>
+              <button class="copy-btn" onclick="copyById('title-6', this)">复制标题</button>
+            </div>
+            <div class="copy-row">
+              <div class="copy-label">3 个独立关键词</div>
+              <div class="copy-box" id="kw-6">Bikini Post-Shave Soothing Serum 30ml | Private Label Ingrown Hair Area Serum | After Waxing Smooth Skin Serum OEM</div>
+              <button class="copy-btn" onclick="copyById('kw-6', this)">复制关键词</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📋 自定义属性（9 行 · 0 禁词 · 0 免费效果图）</strong>
+                <button class="copy-btn sm" onclick="copyRaw(this)" data-raw="Private Label MOQ: 100pcs Stock Bottle With Custom 2D Label
+Custom Packaging MOQ: 500pcs Custom Dropper, Color Or Carton Box
+Usage Direction: External Use Only On Bikini, Underarm &amp; Legs
+Key Active Ingredients: Hyaluronic Acid, Chamomile, Witch Hazel, Tea Tree
+Target Routine: Post-Shaving &amp; Post-Waxing Skin Smoothing
+Sample Policy: USD 5 Stock Sample (100% Bulk Order Credit)
+Pricing Term: EXW Factory Direct Wholesale Bare Price
+Production Standard: ISO 22716 &amp; US/EU GMPC 100k Cleanroom
+Export Documentation: COA, MSDS &amp; Global Compliance Support">复制属性</button>
+              </div>
+              <table class="attr-table"><tbody><tr><td><code>Private Label MOQ</code></td><td>100pcs Stock Bottle With Custom 2D Label</td></tr><tr><td><code>Custom Packaging MOQ</code></td><td>500pcs Custom Dropper, Color Or Carton Box</td></tr><tr><td><code>Usage Direction</code></td><td>External Use Only On Bikini, Underarm &amp; Legs</td></tr><tr><td><code>Key Active Ingredients</code></td><td>Hyaluronic Acid, Chamomile, Witch Hazel, Tea Tree</td></tr><tr><td><code>Target Routine</code></td><td>Post-Shaving &amp; Post-Waxing Skin Smoothing</td></tr><tr><td><code>Sample Policy</code></td><td>USD 5 Stock Sample (100% Bulk Order Credit)</td></tr><tr><td><code>Pricing Term</code></td><td>EXW Factory Direct Wholesale Bare Price</td></tr><tr><td><code>Production Standard</code></td><td>ISO 22716 &amp; US/EU GMPC 100k Cleanroom</td></tr><tr><td><code>Export Documentation</code></td><td>COA, MSDS &amp; Global Compliance Support</td></tr></tbody></table>
+            </div>
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📝 阿里 2 期核心卖点（1394 字符 · 纯单换行 · 0 特殊符）</strong>
+                <button class="copy-btn sm" onclick="copyById('sp-6', this)">复制卖点</button>
+              </div>
+              <pre class="sp-pre" id="sp-6">1. TARGETED POST-SHAVE &amp; POST-WAXING COMFORT FOR BIKINI LINE
+Created for external use along the bikini line, underarms, and legs immediately following shaving or waxing. This fast-absorbing 30ml botanical serum calms dry post-grooming tightness and softens rough surface texture so freshly groomed skin looks visibly smoother and more even.
+2. CHAMOMILE, WITCH HAZEL, HYALURONIC ACID &amp; TEA TREE BLEND
+Pairs Chamomilla Recutita Flower Extract, Hamamelis Virginiana Extract, Hyaluronic Acid, and balanced Melaleuca Alternifolia Leaf Oil to hydrate delicate outer skin while refreshing congested pores around hair follicles. Lightweight non-sticky watery essence absorbs cleanly without clogging.
+3. PROVEN SALON &amp; E-COMMERCE ADD-ON WITH STRONG REORDER CYCLE
+Post-waxing and bikini smoothing serums are top-performing repeat SKUs across US waxing studios, Amazon storefronts, and TikTok Shop beauty brands. Compact 30ml bottles ship economically via DDP air express and pair directly with gentle exfoliating scrubs.
+4. FLEXIBLE 100PCS PRIVATE LABEL BY XUNXING
+Supplied by Guangzhou Xunxing Biotechnology Co., Ltd. from ISO 22716 and US/EU GMPC cleanroom workshops. Launch at 100pcs MOQ using stock 30ml bottles and waterproof 2D labels, with 2D label mockups starting right after order payment confirmation. Order a USD 5 stock sample (100% credited on bulk orders) to verify absorption and scent.</pre>
+            </div>
+          </div>
+
+          <div class="wireframe-section">
+            <div class="wf-head">
+              <strong>🎨 12 槽视觉与详情页改造线框（1:1 1024×1024 · 0 FDA · 0 尺寸线 · 标签预留透明底金色四图标）</strong>
+              <span class="wf-style">Xunxing 寻星私护独立美学：清透舒缓浅鼠尾草绿+暖白极简植萃风，1:1 (1024x1024)，0 FDA、0 尺寸线、0 零售 CTA，明确标注 External Use Only，预留透明底金色四图标</span>
+            </div>
+            <div class="slot-group-label">6 主图槽位（M01–M06）</div>
+            <div class="slot-grid"><div class="slot-card"><span class="slot-id">M01</span><p>30ml 精致精华瓶正视图（瓶身清晰实标 30ml）+ 轻盈水感精粹滴落特写</p></div><div class="slot-card"><span class="slot-id">M02</span><p>四大植萃安抚成分：洋甘菊 + 金缕梅 + 透明质酸 + 平衡茶树精粹</p></div><div class="slot-card"><span class="slot-id">M03</span><p>三大外用场景图解：比基尼线 / 腋下 / 双腿剃毛或蜜蜡脱毛后日常安抚平滑</p></div><div class="slot-card"><span class="slot-id">M04</span><p>清爽水感不黏腻质地展示（对比传统厚重油腻软膏）</p></div><div class="slot-card"><span class="slot-id">M05</span><p>美甲蜜蜡沙龙与跨境电商 100pcs 贴标 / 500pcs 定制礼盒方案</p></div><div class="slot-card"><span class="slot-id">M06</span><p>寻星洁净车间与全球出口资质背书图</p></div></div>
+            <div class="slot-group-label">6 详情图槽位（D01–D06）</div>
+            <div class="slot-grid"><div class="slot-card slot-d"><span class="slot-id">D01</span><p>对标欧美比基尼脱毛后护理高增长赛道（高复购、轻重量、低运费）</p></div><div class="slot-card slot-d"><span class="slot-id">D02</span><p>温和补水安抚机理：缓解剃毛后紧绷粗糙，助肌肤恢复平滑细腻触感</p></div><div class="slot-card slot-d"><span class="slot-id">D03</span><p>安全使用边界说明：仅限比基尼外周、腋下与腿部外用（严禁内用）</p></div><div class="slot-card slot-d"><span class="slot-id">D04</span><p>合规文件支持：COA / MSDS / Global Regulatory Compliance（0 Treat / 0 Cure / 0 Anti-Inflammatory）</p></div><div class="slot-card slot-d"><span class="slot-id">D05</span><p>B2B 合作步骤：$5 样品核验 → 付款后启动 2D 标签效果图 → 排产交付</p></div><div class="slot-card slot-d"><span class="slot-id">D06</span><p>套装组合建议：搭配 60g 防内生毛霜或温柔身体磨砂膏提升客单</p></div></div>
+          </div>
+
+          <div class="sku-foot">
+            <span>📜 <strong>证书勾选（禁勾 FDA）：</strong>MSDS / EU/UK Cosmetic Compliance Self-Declaration / German EPR (if applicable)</span>
+            <span>🛡️ <strong>合规备忘：</strong>已避开旧库名中高危词 Razor Bump Treatment / Anti-Inflammatory，改为 Post-Shave Soothing &amp; Smooth Skin Care；强制 External Use Only</span>
+          </div>
+        </article>
+        
+
+        <article class="sku-card" data-store="xinyang">
+          <div class="sku-top">
+            <div class="sku-meta">
+              <span class="store-tag tag-xinyang">#07 XINYANG</span>
+              <span class="pill-a">A类 · 确认现货</span>
+              <span class="pill-spec">整数规格: 260ml</span>
+              <span class="pill-pass">✓ SalesGuard PASS (rc=0)</span>
+            </div>
+            <h3>巴塔纳洗发水 <small><code>NY-E2D2B06EAB76</code> · Guangzhou Xinyang Biotechnology Co., Ltd.</small></h3>
+            <p class="rationale">💡 <strong>选品与反打逻辑：</strong>心阳现存仅有的 2 款确认现货王牌之一；精准借势 TikTok/Amazon 头号流量词 Batana Oil，用温和无硫酸盐葡糖苷表活解决用户用完巴塔纳膏体后『厚重油腻难洗净』痛点。</p>
+            <p class="cat-line">📂 <strong>精准叶子类目：</strong><code>Beauty &gt; Hair Care &amp; Styling &gt; Shampoo (洗发水)</code> ｜ ⏱ 交期锁定：<code>100pcs:31天 / 500pcs:32天 / 1000pcs:33天</code> ｜ 💰 EXW：<span class="price-flag">🔴 [CONFIRM_PRICE_HERE: $XX.XX] 🔴</span></p>
+          </div>
+
+          <div class="copy-panel">
+            <div class="copy-row">
+              <div class="copy-label">主标题（102 字符 · 多语安全）</div>
+              <div class="copy-box" id="title-7">Private Label Batana Oil Shampoo 260ml Gentle Moisturizing Cleanser For Curly Dry 4C Textured Hair OEM</div>
+              <button class="copy-btn" onclick="copyById('title-7', this)">复制标题</button>
+            </div>
+            <div class="copy-row">
+              <div class="copy-label">3 个独立关键词</div>
+              <div class="copy-box" id="kw-7">Batana Oil Shampoo 260ml | Private Label 4C Curly Hair Shampoo | Sulfate Free Batana Shampoo OEM MOQ 100</div>
+              <button class="copy-btn" onclick="copyById('kw-7', this)">复制关键词</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📋 自定义属性（9 行 · 0 禁词 · 0 免费效果图）</strong>
+                <button class="copy-btn sm" onclick="copyRaw(this)" data-raw="Private Label MOQ: 100pcs Stock Bottle With Waterproof 2D Label
+Custom Packaging MOQ: 500pcs Custom Bottle, Pump Or Retail Carton
+Key Cleansing Base: Decyl Glucoside, Sarcosinate, Mild Surfactants
+Target Hair Texture: Curly, Coily, 4C, Dry &amp; Color-Treated Hair
+Formula Profile: Gentle Plant Glucoside Moisture-Preserving Wash
+Pricing Term: EXW Factory Direct Wholesale Bare Price
+Sample Policy: USD 5 Stock Sample (100% Bulk Order Credit)
+Production Standard: ISO 22716 &amp; US/EU GMPC 100k Cleanroom
+Export Compliance: COA, MSDS &amp; Global Regulatory Compliance">复制属性</button>
+              </div>
+              <table class="attr-table"><tbody><tr><td><code>Private Label MOQ</code></td><td>100pcs Stock Bottle With Waterproof 2D Label</td></tr><tr><td><code>Custom Packaging MOQ</code></td><td>500pcs Custom Bottle, Pump Or Retail Carton</td></tr><tr><td><code>Key Cleansing Base</code></td><td>Decyl Glucoside, Sarcosinate, Mild Surfactants</td></tr><tr><td><code>Target Hair Texture</code></td><td>Curly, Coily, 4C, Dry &amp; Color-Treated Hair</td></tr><tr><td><code>Formula Profile</code></td><td>Gentle Plant Glucoside Moisture-Preserving Wash</td></tr><tr><td><code>Pricing Term</code></td><td>EXW Factory Direct Wholesale Bare Price</td></tr><tr><td><code>Sample Policy</code></td><td>USD 5 Stock Sample (100% Bulk Order Credit)</td></tr><tr><td><code>Production Standard</code></td><td>ISO 22716 &amp; US/EU GMPC 100k Cleanroom</td></tr><tr><td><code>Export Compliance</code></td><td>COA, MSDS &amp; Global Regulatory Compliance</td></tr></tbody></table>
+            </div>
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📝 阿里 2 期核心卖点（1428 字符 · 纯单换行 · 0 特殊符）</strong>
+                <button class="copy-btn sm" onclick="copyById('sp-7', this)">复制卖点</button>
+              </div>
+              <pre class="sp-pre" id="sp-7">1. GENTLE CLARIFYING CLEANSER FOR BATANA &amp; 4C CURL ROUTINES
+Engineered for curly, coily, 4C, and dry textured hair that layers heavy oils, butters, and styling gels. This 260ml Batana Oil shampoo lifts scalp buildup and excess styling residue cleanly while preserving essential natural moisture so strands feel soft rather than stripped.
+2. SULFATE-FREE PLANT GLUCOSIDE &amp; AMINO SURFACTANT BLEND
+Powered by Decyl Glucoside, Sodium Lauroyl Sarcosinate, Cocamidopropyl Betaine, and Lauryl Glucoside to create rich, cushioned lather with low friction during wash day. Formulated with a clean salon-pleasant finish that resolves consumer complaints over raw batana paste heaviness and harsh burnt odors.
+3. CAPTURE VIRAL BATANA DEMAND WITH VERIFIED FACTORY QUALITY
+Batana haircare leads social discovery across TikTok Shop and Amazon US, yet shoppers increasingly seek trustworthy brands over inconsistent raw pastes. This 260ml daily wash anchors repeat wash-day regimens and pairs seamlessly with our 250g Batana Repairing Hair Mask.
+4. PROFESSIONAL HAIRCARE OEM FROM XINYANG AT 100PCS MOQ
+Supplied by Guangzhou Xinyang Biotechnology Co., Ltd. using ISO 22716 and US/EU GMPC cleanroom standards. Launch at 100pcs MOQ with stock 260ml bottles and waterproof 2D labels, with 2D mockups initiated immediately after order payment confirmation. Test lather and scent first with a USD 5 stock sample credited 100% toward your bulk order.</pre>
+            </div>
+          </div>
+
+          <div class="wireframe-section">
+            <div class="wf-head">
+              <strong>🎨 12 槽视觉与详情页改造线框（1:1 1024×1024 · 0 FDA · 0 尺寸线 · 标签预留透明底金色四图标）</strong>
+              <span class="wf-style">Xinyang 心阳专业护发独立美学：自然深棕琥珀+沙龙专业植萃风（严禁与诺妍/寻星共用模板），1:1 (1024x1024)，0 FDA、0 尺寸线、0 零售 CTA，严禁写生发/防脱字样，预留透明底金色四图标</span>
+            </div>
+            <div class="slot-group-label">6 主图槽位（M01–M06）</div>
+            <div class="slot-grid"><div class="slot-card"><span class="slot-id">M01</span><p>260ml 巴塔纳洗发水正视白底图（瓶身清晰实标 260ml）+ 绵密乳润泡沫质感</p></div><div class="slot-card"><span class="slot-id">M02</span><p>无硫酸盐四重温和表活图解：癸基葡糖苷 + 肌氨酸钠，洗净厚重发油不干涩</p></div><div class="slot-card"><span class="slot-id">M03</span><p>3A–4C 卷发洗护后柔顺亮泽、易于梳理对比场景</p></div><div class="slot-card"><span class="slot-id">M04</span><p>沙龙级优雅淡香升级（直击 TikTok 原始巴塔纳膏体焦糊味与油腻差评）</p></div><div class="slot-card"><span class="slot-id">M05</span><p>100pcs 轻定制防水标 + 500pcs 定制泵瓶/套盒 B2B 合作图</p></div><div class="slot-card"><span class="slot-id">M06</span><p>心阳专业护发 ISO 22716 / GMPC 洁净车间与全球出口资质图</p></div></div>
+            <div class="slot-group-label">6 详情图槽位（D01–D06）</div>
+            <div class="slot-grid"><div class="slot-card slot-d"><span class="slot-id">D01</span><p>为什么消费者从『三无巴塔纳原膏』转向『正规工厂巴塔纳洗护套组』</p></div><div class="slot-card slot-d"><span class="slot-id">D02</span><p>温和洁净机理：轻松卸除发蜡/发油堆积，同时守护卷发天然皮脂水润</p></div><div class="slot-card slot-d"><span class="slot-id">D03</span><p>适用发质全谱：3A–4C 卷发、粗硬干枯、染烫受损与保护性编发拆洗</p></div><div class="slot-card slot-d"><span class="slot-id">D04</span><p>合规宣称保障：严格区分化妆品养护与药物宣称，全套 COA/MSDS 支持</p></div><div class="slot-card slot-d"><span class="slot-id">D05</span><p>标准打样交付：$5 现货样体验 → 付款启动 2D 效果图 → 洁净灌装</p></div><div class="slot-card slot-d"><span class="slot-id">D06</span><p>巴塔纳洗护全家桶推荐：260ml 洗发水 + 250g 发膜 + 护发素/发油/卷发霜</p></div></div>
+          </div>
+
+          <div class="sku-foot">
+            <span>📜 <strong>证书勾选（禁勾 FDA）：</strong>MSDS / EU/UK Cosmetic Compliance Self-Declaration / German EPR (if applicable)</span>
+            <span>🛡️ <strong>合规备忘：</strong>严格 0 Hair Growth / 0 Regrowth / 0 Anti-Hair Loss / 0 Anti-Dandruff OTC 医疗宣称；严格使用 XINYANG，绝不写 Sinyang</span>
+          </div>
+        </article>
+        
+
+        <article class="sku-card" data-store="xinyang">
+          <div class="sku-top">
+            <div class="sku-meta">
+              <span class="store-tag tag-xinyang">#08 XINYANG</span>
+              <span class="pill-a">A类 · 确认现货</span>
+              <span class="pill-spec">整数规格: 250g</span>
+              <span class="pill-pass">✓ SalesGuard PASS (rc=0)</span>
+            </div>
+            <h3>巴塔纳发膜 <small><code>NY-EBB64AFE2337</code> · Guangzhou Xinyang Biotechnology Co., Ltd.</small></h3>
+            <p class="rationale">💡 <strong>选品与反打逻辑：</strong>心阳第 2 款确认现货王牌！含真实 Elaeis Oleifera 巴塔纳仁油 + 乳木果油，直接反打 TikTok 假巴塔纳泛滥、焦味难闻及 4C 卷发难梳开痛点。</p>
+            <p class="cat-line">📂 <strong>精准叶子类目：</strong><code>Beauty &gt; Hair Care &amp; Styling &gt; Hair Mask (发膜/深层护发膜)</code> ｜ ⏱ 交期锁定：<code>100pcs:31天 / 500pcs:32天 / 1000pcs:33天</code> ｜ 💰 EXW：<span class="price-flag">🔴 [CONFIRM_PRICE_HERE: $XX.XX] 🔴</span></p>
+          </div>
+
+          <div class="copy-panel">
+            <div class="copy-row">
+              <div class="copy-label">主标题（98 字符 · 多语安全）</div>
+              <div class="copy-box" id="title-8">Private Label Batana Oil Hair Mask 250g Deep Conditioning Slip Cream For Dry Curly 4C Hair OEM ODM</div>
+              <button class="copy-btn" onclick="copyById('title-8', this)">复制标题</button>
+            </div>
+            <div class="copy-row">
+              <div class="copy-label">3 个独立关键词</div>
+              <div class="copy-box" id="kw-8">Batana Oil Hair Mask 250g | Deep Conditioning 4C Curly Hair Mask | Private Label Batana Hair Mask OEM 100pcs</div>
+              <button class="copy-btn" onclick="copyById('kw-8', this)">复制关键词</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📋 自定义属性（9 行 · 0 禁词 · 0 免费效果图）</strong>
+                <button class="copy-btn sm" onclick="copyRaw(this)" data-raw="Private Label MOQ: 100pcs Stock Jar With Custom Waterproof Label
+Custom Packaging MOQ: 500pcs Custom Jar Color, Screen Print Or Box
+Key Active Ingredients: Elaeis Oleifera Oil, Shea Butter, Conditioning Complex
+Performance Focus: High-Slip Detangling, Shine &amp; Moisture Lock
+Target Hair Type: Coily, Curly, 4C, Dry &amp; Heat-Stressed Hair
+Sample Policy: USD 5 Stock Sample (100% Bulk Order Credit)
+Pricing Term: EXW Factory Direct Wholesale Bare Price
+Production Standard: ISO 22716 &amp; US/EU GMPC 100k Cleanroom
+Export Documentation: COA, MSDS &amp; Global Regulatory Compliance">复制属性</button>
+              </div>
+              <table class="attr-table"><tbody><tr><td><code>Private Label MOQ</code></td><td>100pcs Stock Jar With Custom Waterproof Label</td></tr><tr><td><code>Custom Packaging MOQ</code></td><td>500pcs Custom Jar Color, Screen Print Or Box</td></tr><tr><td><code>Key Active Ingredients</code></td><td>Elaeis Oleifera Oil, Shea Butter, Conditioning Complex</td></tr><tr><td><code>Performance Focus</code></td><td>High-Slip Detangling, Shine &amp; Moisture Lock</td></tr><tr><td><code>Target Hair Type</code></td><td>Coily, Curly, 4C, Dry &amp; Heat-Stressed Hair</td></tr><tr><td><code>Sample Policy</code></td><td>USD 5 Stock Sample (100% Bulk Order Credit)</td></tr><tr><td><code>Pricing Term</code></td><td>EXW Factory Direct Wholesale Bare Price</td></tr><tr><td><code>Production Standard</code></td><td>ISO 22716 &amp; US/EU GMPC 100k Cleanroom</td></tr><tr><td><code>Export Documentation</code></td><td>COA, MSDS &amp; Global Regulatory Compliance</td></tr></tbody></table>
+            </div>
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📝 阿里 2 期核心卖点（1378 字符 · 纯单换行 · 0 特殊符）</strong>
+                <button class="copy-btn sm" onclick="copyById('sp-8', this)">复制卖点</button>
+              </div>
+              <pre class="sp-pre" id="sp-8">1. HIGH-SLIP DEEP CONDITIONING FOR COILY &amp; 4C TEXTURES
+Designed for dry, brittle, and tightly coiled hair needing effortless detangling and lasting softness without heavy wax buildup. This rich 250g Batana Oil hair mask coats each strand smoothly, improving comb-through slip and leaving hair looking glossier, fuller, and visibly smoother after rinse-out.
+2. AUTHENTIC ELAEIS OLEIFERA OIL &amp; SHEA BUTTER MATRIX
+Combines Elaeis Oleifera Kernel Oil with Butyrospermum Parkii Shea Butter and salon-grade conditioning agents to seal cuticles and cushion dry ends against breakage during styling. Refined scent balance eliminates the harsh smoky odor commonly criticized in unrefined batana pastes.
+3. HIGH-CONVERTING HERO SKU FOR TIKTOK &amp; AMAZON HAIR BRANDS
+Batana deep-conditioning masks deliver dramatic wash-day visual results ideal for short-form video demos and creator affiliates. The 250g wide-mouth jar pairs directly with our 260ml Batana Oil Shampoo to lift average order value and drive repeat replenishment.
+4. TURNKEY 100PCS PRIVATE LABEL BY XINYANG
+Supplied by Guangzhou Xinyang Biotechnology Co., Ltd. in ISO 22716 and US/EU GMPC cleanroom workshops. Launch rapidly at 100pcs MOQ using stock 250g jars and waterproof 2D custom labels, with 2D label mockups starting right after order payment confirmation. Request USD 5 stock samples credited 100% toward bulk orders.</pre>
+            </div>
+          </div>
+
+          <div class="wireframe-section">
+            <div class="wf-head">
+              <strong>🎨 12 槽视觉与详情页改造线框（1:1 1024×1024 · 0 FDA · 0 尺寸线 · 标签预留透明底金色四图标）</strong>
+              <span class="wf-style">Xinyang 心阳专业护发独立美学：丰润丝滑深棕植萃沙龙质感，1:1 (1024x1024)，0 FDA、0 尺寸线、0 零售 CTA，严禁宣称生发/防脱，预留透明底金色四图标</span>
+            </div>
+            <div class="slot-group-label">6 主图槽位（M01–M06）</div>
+            <div class="slot-grid"><div class="slot-card"><span class="slot-id">M01</span><p>250g 宽口罐正视图（清晰实标 250g）+ 绵密顺滑奶油发膜膏体特写</p></div><div class="slot-card"><span class="slot-id">M02</span><p>核心成分背书：真实 Elaeis Oleifera 巴塔纳油 + 乳木果脂（直击假货横行痛点）</p></div><div class="slot-card"><span class="slot-id">M03</span><p>高顺滑度（High-Slip）一梳到底演示场景，适配 3A–4C 紧致卷发</p></div><div class="slot-card"><span class="slot-id">M04</span><p>一冲即净不压塌发根对比图（反打传统厚重发油『炸鸡般油腻』差评）</p></div><div class="slot-card"><span class="slot-id">M05</span><p>100pcs 轻定制贴标 vs 500pcs 定制瓶色/丝印盒装方案</p></div><div class="slot-card"><span class="slot-id">M06</span><p>心阳 GMPC 洁净制造与 COA / MSDS 真实成分可溯源保障</p></div></div>
+            <div class="slot-group-label">6 详情图槽位（D01–D06）</div>
+            <div class="slot-grid"><div class="slot-card slot-d"><span class="slot-id">D01</span><p>4C 与干枯毛躁卷发洗护日痛点：打结断发、缺乏光泽、难吸收</p></div><div class="slot-card slot-d"><span class="slot-id">D02</span><p>巴塔纳油 + 乳木果脂深层闭合毛鳞片，提升柔韧度与自然光泽外观</p></div><div class="slot-card slot-d"><span class="slot-id">D03</span><p>两种用法：5 分钟日常深层护发膜 / 20 分钟加热帽密集滋养（Pre-Poo 替代升级）</p></div><div class="slot-card slot-d"><span class="slot-id">D04</span><p>合规出口卷宗与质量控制：ISO 22716 / US &amp; EU GMPC / Global Regulatory Compliance</p></div><div class="slot-card slot-d"><span class="slot-id">D05</span><p>清晰打样流程：$5 样品验质地香味 → 付款后启动 2D 效果图 → 排产交付</p></div><div class="slot-card slot-d"><span class="slot-id">D06</span><p>搭配 260ml 巴塔纳洗发水打造即刻起盘的 2 件套爆品组合</p></div></div>
+          </div>
+
+          <div class="sku-foot">
+            <span>📜 <strong>证书勾选（禁勾 FDA）：</strong>MSDS / EU/UK Cosmetic Compliance Self-Declaration / German EPR (if applicable)</span>
+            <span>🛡️ <strong>合规备忘：</strong>采用 cosmetic 安全表达：glossier, fuller-looking, visibly smoother；0 Regrowth / 0 Anti-Hair Loss；严格使用 XINYANG</span>
+          </div>
+        </article>
+        
+
+        <article class="sku-card" data-store="xinyang">
+          <div class="sku-top">
+            <div class="sku-meta">
+              <span class="store-tag tag-xinyang">#09 XINYANG</span>
+              <span class="pill-b">B类 · 待核仓/预售</span>
+              <span class="pill-spec">整数规格: 300ml</span>
+              <span class="pill-pass">✓ SalesGuard PASS (rc=0)</span>
+            </div>
+            <h3>卷发定型啫喱 <small><code>NY-7F5881DA5D5E</code> · Guangzhou Xinyang Biotechnology Co., Ltd.</small></h3>
+            <p class="rationale">💡 <strong>选品与反打逻辑：</strong>紧扣方案 4.3『卷发专属护理系列』独立视觉线，匹配库内已有 300ml 成熟配方（普鲁兰多糖+异构糖+透明质酸钠保湿成膜体系），反打卷发啫喱『发硬起白屑』痛点；当前为 B 类核仓/预售测款。</p>
+            <p class="cat-line">📂 <strong>精准叶子类目：</strong><code>Beauty &gt; Hair Care &amp; Styling &gt; Hair Styling Gel (卷发定型啫喱/造型啫喱)</code> ｜ ⏱ 交期锁定：<code>100pcs:31天 / 500pcs:32天 / 1000pcs:33天</code> ｜ 💰 EXW：<span class="price-flag">🔴 [CONFIRM_PRICE_HERE: $XX.XX] 🔴</span></p>
+          </div>
+
+          <div class="copy-panel">
+            <div class="copy-row">
+              <div class="copy-label">主标题（92 字符 · 多语安全）</div>
+              <div class="copy-box" id="title-9">Private Label Curly Hair Defining Gel 300ml Hydrating Low-Flake Hold For 3A 4C Coils OEM ODM</div>
+              <button class="copy-btn" onclick="copyById('title-9', this)">复制标题</button>
+            </div>
+            <div class="copy-row">
+              <div class="copy-label">3 个独立关键词</div>
+              <div class="copy-box" id="kw-9">Curly Hair Defining Gel 300ml | Private Label 4C Curl Styling Gel | Moisturizing Low Flake Curl Gel OEM</div>
+              <button class="copy-btn" onclick="copyById('kw-9', this)">复制关键词</button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📋 自定义属性（9 行 · 0 禁词 · 0 免费效果图）</strong>
+                <button class="copy-btn sm" onclick="copyRaw(this)" data-raw="Private Label MOQ: 100pcs Stock Bottle With Custom 2D Label
+Custom Packaging MOQ: 500pcs Custom Bottle, Fragrance Or Box
+Key Active Ingredients: Pullulan, Sodium Hyaluronate, Isomerized Sugars
+Styling Performance: Flexible Touch-Soft Definition, Low-Flake Finish
+Target Curl Pattern: Wavy, Curly &amp; Coily 3A to 4C Natural Hair
+Sample Policy: USD 5 Stock Sample (100% Bulk Order Credit)
+Pricing Term: EXW Factory Direct Wholesale Bare Price
+Production Standard: ISO 22716 &amp; US/EU GMPC 100k Cleanroom
+Export Documentation: COA, MSDS &amp; Global Regulatory Compliance">复制属性</button>
+              </div>
+              <table class="attr-table"><tbody><tr><td><code>Private Label MOQ</code></td><td>100pcs Stock Bottle With Custom 2D Label</td></tr><tr><td><code>Custom Packaging MOQ</code></td><td>500pcs Custom Bottle, Fragrance Or Box</td></tr><tr><td><code>Key Active Ingredients</code></td><td>Pullulan, Sodium Hyaluronate, Isomerized Sugars</td></tr><tr><td><code>Styling Performance</code></td><td>Flexible Touch-Soft Definition, Low-Flake Finish</td></tr><tr><td><code>Target Curl Pattern</code></td><td>Wavy, Curly &amp; Coily 3A to 4C Natural Hair</td></tr><tr><td><code>Sample Policy</code></td><td>USD 5 Stock Sample (100% Bulk Order Credit)</td></tr><tr><td><code>Pricing Term</code></td><td>EXW Factory Direct Wholesale Bare Price</td></tr><tr><td><code>Production Standard</code></td><td>ISO 22716 &amp; US/EU GMPC 100k Cleanroom</td></tr><tr><td><code>Export Documentation</code></td><td>COA, MSDS &amp; Global Regulatory Compliance</td></tr></tbody></table>
+            </div>
+            <div class="col-box">
+              <div class="sub-head">
+                <strong>📝 阿里 2 期核心卖点（1419 字符 · 纯单换行 · 0 特殊符）</strong>
+                <button class="copy-btn sm" onclick="copyById('sp-9', this)">复制卖点</button>
+              </div>
+              <pre class="sp-pre" id="sp-9">1. HYDRATING CURL DEFINITION WITH FLEXIBLE LOW-FLAKE HOLD
+Crafted specifically for wavy, curly, and 3A-to-4C coily hair textures seeking crisp curl clumping without stiff crunchiness or white residue. This smooth 300ml defining gel glides evenly through damp strands to tame frizz, lock in hydration, and preserve bouncy movement in humid climates.
+2. PULLULAN, ISOMERIZED SUGARS &amp; HYALURONIC MOISTURE FILM
+Combines Acrylates/VP Crosspolymer with Pullulan, Isomerized Sugars, and Sodium Hyaluronate to deliver flexible memory hold while cushioning the hair shaft with lightweight hydration. Designed to layer smoothly over leave-in conditioners and curl creams without pilling.
+3. CORE ANCHOR SKU FOR DEDICATED CURLY HAIR BRAND LINES
+Wash-and-go styling gels drive some of the highest repeat consumption in the textured haircare category across US, UK, and European markets. The generous 300ml bottle pairs cleanly with curl shampoo, conditioner, leave-in conditioner, and repair mask for complete five-piece curl collections.
+4. SCALABLE CURL CARE PRIVATE LABEL FROM 100PCS MOQ
+Supplied by Guangzhou Xinyang Biotechnology Co., Ltd. in ISO 22716 and US/EU GMPC cleanroom workshops. Launch at 100pcs MOQ with waterproof 2D brand labels (confirm current stock bottle schedule prior to dispatch), with custom 2D mockups initiated immediately after order payment confirmation and USD 5 samples credited 100% on bulk orders.</pre>
+            </div>
+          </div>
+
+          <div class="wireframe-section">
+            <div class="wf-head">
+              <strong>🎨 12 槽视觉与详情页改造线框（1:1 1024×1024 · 0 FDA · 0 尺寸线 · 标签预留透明底金色四图标）</strong>
+              <span class="wf-style">Xinyang 心阳『卷发专属独立子视觉』：活力洁净植萃波浪线条感（与巴塔纳深棕线及男士胡须男性化视觉严格区隔），1:1 (1024x1024)，0 FDA、0 尺寸线、0 零售 CTA，预留透明底金色四图标</span>
+            </div>
+            <div class="slot-group-label">6 主图槽位（M01–M06）</div>
+            <div class="slot-grid"><div class="slot-card"><span class="slot-id">M01</span><p>300ml 清透卷发啫喱瓶正视白底图（瓶身清晰实标 300ml）+ 晶莹弹润凝胶质地特写</p></div><div class="slot-card"><span class="slot-id">M02</span><p>3A / 3C / 4A / 4C 四种卷度定型水润弹性对比视觉</p></div><div class="slot-card"><span class="slot-id">M03</span><p>核心保湿成膜成分：普鲁兰多糖 + 异构糖 + 透明质酸钠（突出柔软弹力不僵硬）</p></div><div class="slot-card"><span class="slot-id">M04</span><p>低白屑（Low-Flake）叠涂不搓泥实测场景（直击卷发啫喱头号差评）</p></div><div class="slot-card"><span class="slot-id">M05</span><p>卷发专属 5 件套矩阵预告（洗发/护发/发膜/免洗/定型啫喱 300ml 系列化）</p></div><div class="slot-card"><span class="slot-id">M06</span><p>心阳 100pcs 轻定制 / 500pcs 定制包装与 ISO 22716 / GMPC 洁净车间实力</p></div></div>
+            <div class="slot-group-label">6 详情图槽位（D01–D06）</div>
+            <div class="slot-grid"><div class="slot-card slot-d"><span class="slot-id">D01</span><p>欧美非裔 Wash-and-Go 卷发定型刚需：告别发硬发脆与发丝泛白屑</p></div><div class="slot-card slot-d"><span class="slot-id">D02</span><p>保湿柔韧定型科技：长效锁水抚平毛躁，高湿环境下维持立体卷度</p></div><div class="slot-card slot-d"><span class="slot-id">D03</span><p>沙龙级三步用法：湿发分区 → 先涂免洗护发素 → 均匀抓抹定型啫喱自然风干或烘罩定型</p></div><div class="slot-card slot-d"><span class="slot-id">D04</span><p>全球出口合规支持：COA / MSDS / Global Regulatory Compliance</p></div><div class="slot-card slot-d"><span class="slot-id">D05</span><p>B 类预售/核仓提示：下单前核实 300ml 现瓶库存，$5 样品测评后付款启动 2D 效果图</p></div><div class="slot-card slot-d"><span class="slot-id">D06</span><p>完整心阳卷发线（8 款已有配方储备）一站式系列化 OEM 蓝图</p></div></div>
+          </div>
+
+          <div class="sku-foot">
+            <span>📜 <strong>证书勾选（禁勾 FDA）：</strong>MSDS / EU/UK Cosmetic Compliance Self-Declaration / German EPR (if applicable)</span>
+            <span>🛡️ <strong>合规备忘：</strong>B 类预售/核仓项：上架前需 1 分钟核实 300ml 现货库存与 100pcs 瓶器起订量；卷发线保持独立视觉规范，严禁与胡须线混用</span>
+          </div>
+        </article>
+        
+    </section>
+
+    <section id="sec-cclass">
+      <div class="sec-title">
+        <h2>四、 防拥堵下周 C 类新品开发排期（严格限推 2 项）</h2>
+        <span>呼应《三大店铺品牌定位及产品线升级执行方案》第 1–4 步</span>
+      </div>
+      <div class="c-class-grid">
+        <div class="c-card" data-store="xinyang">
+          <span class="store-tag tag-xinyang">XINYANG · 心阳第 1 批立项</span>
+          <h4>迷迭香护发基础 3 件套（Rosemary Haircare）</h4>
+          <p><strong>为什么最先做：</strong>12 大空白成分线中 TikTok/Amazon 流量 No.1；直接复用 Mielle <strong>森林草本绿（#1F5E3B）</strong>成分色系编码。</p>
+          <p><strong>首批 3 品：</strong>迷迭香头皮养护洗发水 300ml + 护发素 300ml + 尖嘴滴管头皮精油 60ml（核验公版瓶 100pcs MOQ）。</p>
+          <p><strong>合规前置：</strong>0 生发/防脱 OTC 宣称，统一用 <code>Scalp Nourishing / Fuller-Looking Hair / Hair Strengthening Care</code>。</p>
+        </div>
+        <div class="c-card" data-store="xunxing">
+          <span class="store-tag tag-xunxing">XUNXING · 寻星第 1 批补齐</span>
+          <h4>无香敏感肌私密慕斯（Fragrance-Free Sensitive Yoni Mousse 150ml）</h4>
+          <p><strong>为什么最先做：</strong>对标 Kushae &amp; SweetSpot Labs 无香敏感线，专吃对香精/精油刺痛过敏的高复购敏感肌客群；寻星目前 10 款现货慕斯全为果香/花香。</p>
+          <p><strong>极速落地优势：</strong>直接复用现有 APG+氨基酸慕斯基底去香精 + 现有 150ml 泡沫泵现货瓶，几乎零新开包材成本！视觉套用柔蓝绿（#7AB8B2）敏感色带。</p>
+          <p><strong>合规前置：</strong>强制 <code>For External Use Only</code>，随批次留存稳定/微生物/pH 检测报告。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function filterStore(store, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('[data-store]').forEach(el => {
+        if (store === 'all' || el.getAttribute('data-store') === store) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = '已复制 ✓';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1400);
+      });
+    }
+    function copyById(id, btn) {
+      const el = document.getElementById(id);
+      if (el) copyText(el.textContent, btn);
+    }
+    function copyRaw(btn) {
+      copyText(btn.getAttribute('data-raw') || '', btn);
+    }
+  </script>
+</body>
+</html>

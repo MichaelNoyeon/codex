@@ -1,0 +1,62 @@
+name: Noyeon Weekly 3-Brand Trend & Listing Report
+
+on:
+  schedule:
+    # Every Monday 07:30 CST (UTC+8) == Sunday 23:30 UTC
+    - cron: '30 23 * * 0'
+  workflow_dispatch:
+    inputs:
+      recipient_email:
+        description: 'Override recipient email (defaults to gavinbjx@gmail.com)'
+        required: false
+        default: 'gavinbjx@gmail.com'
+      gemini_model:
+        description: 'Gemini model override (default: gemini-2.5-flash)'
+        required: false
+        default: 'gemini-2.5-flash'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noyeon-weekly-3brand-report
+  cancel-in-progress: false
+
+jobs:
+  generate-and-email-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Cloud 3-Brand Trend Research, Compliance Gate & Email Dispatch
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ github.event.inputs.gemini_model || vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.gmail.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM || secrets.SMTP_USER }}
+          REPORT_TO_EMAIL: ${{ github.event.inputs.recipient_email || secrets.REPORT_TO_EMAIL || 'gavinbjx@gmail.com' }}
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+        run: |
+          python "_sync/shared-agents/shared/remote_snapshots/cloud_weekly_3brand_runner.py" \
+            --catalog "_sync/shared-agents/shared/remote_snapshots/catalog_3brands_public.json" \
+            --out-dir "weekly_report_output" \
+            --to "$REPORT_TO_EMAIL"
+
+      - name: Upload Weekly Visual Board, Markdown & JSON Artifacts (90-day retention)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: noyeon-3brand-weekly-report-${{ github.run_id }}
+          path: weekly_report_output/
+          retention-days: 90
+          if-no-files-found: warn
