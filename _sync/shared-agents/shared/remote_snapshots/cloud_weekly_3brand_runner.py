@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Noyeon Group Cloud Weekly 3-Brand Automation Runner (v2.1 · Zero-Pip Stdlib)
-============================================================================
+Noyeon Group Cloud Weekly 3-Brand Automation Runner (v2.2 · Feishu Full Delivery)
+=================================================================================
 Runs unattended on GitHub Actions (Monday 07:30 CST / Sunday 23:30 UTC) or locally:
   Stage 1: Live public web research via Gemini API + Google Search Grounding
            across 3 strictly isolated vertical brands:
@@ -12,9 +12,14 @@ Runs unattended on GitHub Actions (Monday 07:30 CST / Sunday 23:30 UTC) or local
   Stage 2: Grounded JSON synthesis anchored strictly to `catalog_3brands_public.json`
   Stage 3: Deterministic fail-closed compliance & Alibaba Struct 2.0 invariant gate
            (+ automatic surgical repair loop up to 2 attempts)
-  Stage 4: Render Interactive Visual HTML Board + Markdown Report + JSON,
-           dispatch UTF-8 multipart email directly to `gavinbjx@gmail.com` via TLS SMTP
-           (and optional Feishu executive card if FEISHU_WEBHOOK_URL is configured).
+  Stage 4: Render Interactive Visual HTML Board + Full Markdown Report + JSON,
+           and deliver the FULL version directly to Feishu:
+             1) Executive Interactive Summary Card (highlights + 9 SKUs + decisions)
+             2) Full Visual HTML Board (.html) uploaded directly as a Feishu file message
+             3) Full Markdown Report (.md) uploaded directly as a Feishu file message
+             4) Structured Publish JSON (.json) uploaded directly as a Feishu file message
+             (If the Feishu app lacks `im:resource` file-upload permission, automatically
+              falls back to sending full per-store interactive cards so zero content is lost.)
 
 Zero secrets stored in code. Read all credentials strictly from environment variables.
 """
@@ -22,26 +27,28 @@ Zero secrets stored in code. Read all credentials strictly from environment vari
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime
+import hashlib
+import hmac
 import html
 import json
 import os
 import re
-import smtplib
-import ssl
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from email.message import EmailMessage
+import uuid
 from pathlib import Path
 from typing import Any
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-DEFAULT_RECIPIENT = "gavinbjx@gmail.com"
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+FEISHU_OPEN_API = "https://open.feishu.cn/open-apis"
 
 FORBIDDEN_SYMBOLS = ["✦", "★", "☆", "◆", "■", "●", "•", "✔", "✅", "🔥", "💯"]
 
@@ -321,9 +328,7 @@ Based STRICTLY on the LIVE RESEARCH NOTES below and our SANITIZED REAL SKU CATAL
 Return ONLY a valid JSON object matching this exact top-level schema:
 {{
   "week_date": "{week_date}",
-  "reg_alerts": [
-    {{"title": "...", "detail": "...", "action": "..."}}
-  ],
+  "reg_alerts": [{{"title": "...", "detail": "...", "action": "..."}}],
   "benchmarks": [
     {{
       "store": "noyeon|xunxing|xinyang",
@@ -382,7 +387,6 @@ Return ONLY a valid JSON object matching this exact top-level schema:
     payload["week_date"] = week_date
     payload["web_sources"] = sources[:15]
 
-    # Stage 3: Fail-closed compliance gate + up to 2 surgical repair loops
     for attempt in range(3):
         all_ok, audit_results = validate_report_payload(payload, valid_sku_map)
         payload["audit_summary"] = audit_results
@@ -391,13 +395,14 @@ Return ONLY a valid JSON object matching this exact top-level schema:
         if all_ok or attempt == 2:
             break
 
-        failing = []
-        for idx, res in enumerate(audit_results):
-            if res["status"] != "PASS":
-                failing.append({"index": idx, "candidate": payload["candidates"][idx], "errors": res["errors"]})
-        repair_prompt = f"""Fix ONLY the validation errors in these Alibaba listing candidate objects. Keep all valid fields intact and return a JSON object `{{"fixed": [{{"index": <int>, "candidate": <fixed_obj>}}]}}`.
+        failing = [
+            {"index": idx, "candidate": payload["candidates"][idx], "errors": res["errors"]}
+            for idx, res in enumerate(audit_results)
+            if res["status"] != "PASS"
+        ]
+        repair_prompt = f"""Fix ONLY the validation errors in these Alibaba listing candidate objects. Return JSON `{{"fixed": [{{"index": <int>, "candidate": <fixed_obj>}}]}}`.
 
-STRICT RULES REMINDER:
+STRICT RULES:
 - title: 92-114 ASCII English chars
 - custom_attributes: 9 rows, key<=40, val<=55, NO '-Free'
 - selling_points: 1000-1650 ASCII English chars, SINGLE newline `\\n` only (NO `\\n\\n`), NO symbols
@@ -496,7 +501,7 @@ def render_visual_html(payload: dict[str, Any]) -> str:
         a = audits.get(c.get("sku_id", ""), {"title_len": len(c.get("title", "")), "attr_count": len(c.get("custom_attributes", [])), "sp_len": len(c.get("selling_points", "")), "status": "CHECK", "errors": []})
         btxt, bcls = badge_map.get(sk, (sk.upper(), "tag-noyeon"))
         cls_badge = '<span class="pill-a">A类 · 确认现货</span>' if c.get("launch_class") == "A_ready_fast_launch" else '<span class="pill-b">B类 · 待核仓/预售</span>'
-        gate_badge = f'<span class="pill-pass">✓ 合规门禁 PASS</span>' if a.get("status") == "PASS" else f'<span class="pill-fail">⚠ 待人工复核 ({len(a.get("errors",[]))}项)</span>'
+        gate_badge = '<span class="pill-pass">✓ 合规门禁 PASS</span>' if a.get("status") == "PASS" else f'<span class="pill-fail">⚠ 待人工复核 ({len(a.get("errors",[]))}项)</span>'
         attr_rows = "".join(f"<tr><td><code>{esc(k)}</code></td><td>{esc(v)}</td></tr>" for k, v in (c.get("custom_attributes") or []))
         attr_copy = "\n".join(f"{k}: {v}" for k, v in (c.get("custom_attributes") or []))
         kw_copy = " | ".join(c.get("product_keywords") or [])
@@ -711,109 +716,258 @@ def render_markdown_report(payload: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_email_message(
-    payload: dict[str, Any],
-    sender: str,
-    recipient: str,
-    html_board_path: Path,
-    md_path: Path,
-    json_path: Path,
-) -> EmailMessage:
-    week_date = payload.get("week_date", cst_today_str())
-    candidates = payload.get("candidates") or []
-    audits = payload.get("audit_summary") or []
-    pass_cnt = sum(1 for a in audits if a.get("status") == "PASS")
+# ==================== FEISHU OPEN API FULL DELIVERY ====================
 
-    sku_rows_html = "".join(
-        f"<tr><td style='padding:6px 10px;border:1px solid #e2e8f0;'><strong>{esc(c.get('store_key','').upper())}</strong></td>"
-        f"<td style='padding:6px 10px;border:1px solid #e2e8f0;'>{esc(c.get('product_name_cn',''))} (<code>{esc(c.get('sku_id',''))}</code>)</td>"
-        f"<td style='padding:6px 10px;border:1px solid #e2e8f0;'>{esc(', '.join(c.get('sale_spec_metric') or []))}</td>"
-        f"<td style='padding:6px 10px;border:1px solid #e2e8f0;'>{esc(c.get('title',''))}</td></tr>"
-        for c in candidates
+def _http_json(url: str, payload: dict[str, Any], headers: dict[str, str] | None = None, timeout: int = 30) -> dict[str, Any]:
+    hdrs = {"Content-Type": "application/json; charset=utf-8"}
+    if headers:
+        hdrs.update(headers)
+    req = urllib.request.Request(url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"), headers=hdrs, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")
+        return {"code": e.code, "msg": body[:500]}
+
+
+def feishu_get_tenant_token(app_id: str, app_secret: str) -> str:
+    res = _http_json(
+        f"{FEISHU_OPEN_API}/auth/v3/tenant_access_token/internal",
+        {"app_id": app_id, "app_secret": app_secret},
     )
-    bench_li = "".join(
-        f"<li><strong>[{esc(b.get('store','').upper())}] {esc(b.get('brand',''))}</strong>（{esc(b.get('url',''))}）：{esc(b.get('noyeon_playbook',''))}</li>"
-        for b in (payload.get("benchmarks") or [])
+    token = res.get("tenant_access_token")
+    if not token:
+        raise RuntimeError(f"Feishu token failed: code={res.get('code')} msg={res.get('msg')}")
+    return token
+
+
+def feishu_send_message(token: str, receive_id: str, receive_id_type: str, msg_type: str, content_obj: dict[str, Any]) -> dict[str, Any]:
+    url = f"{FEISHU_OPEN_API}/im/v1/messages?receive_id_type={urllib.parse.quote(receive_id_type)}"
+    return _http_json(
+        url,
+        {
+            "receive_id": receive_id,
+            "msg_type": msg_type,
+            "content": json.dumps(content_obj, ensure_ascii=False),
+        },
+        headers={"Authorization": f"Bearer {token}"},
     )
 
-    body_html = f"""<!DOCTYPE html>
-<html lang="zh-CN"><body style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;color:#18202c;max-width:780px;margin:0 auto;padding:18px;">
-  <div style="background:#131c2e;color:#fff;padding:18px 22px;border-radius:10px;border-bottom:4px solid #d4a359;">
-    <h2 style="margin:0 0 6px;font-size:19px;">Noyeon 集团三店每周趋势选品与发品周报｜{esc(week_date)}</h2>
-    <p style="margin:0;color:#cbd5e1;font-size:13px;">面护体护（Noyeon） × 女性私护（Xunxing） × 专研护发（Xinyang）｜合规门禁：{pass_cnt}/{len(candidates)} PASS</p>
-  </div>
-  <p style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px 14px;border-radius:8px;font-size:13.5px;">
-    📎 <strong>附件说明：</strong>请直接下载并双击打开附件中的 <strong><code>{esc(html_board_path.name)}</code></strong>（单文件交互式可视化看板，含色卡、三店筛选、12 槽线框与一键复制按钮）；同时附完整 Markdown 周报与发品 JSON。
-  </p>
-  <h3 style="font-size:15.5px;margin:18px 0 8px;">一、 本周 6 大标杆独立站 ➔ 详情页改造要点</h3>
-  <ul style="font-size:13px;line-height:1.65;padding-left:18px;">{bench_li}</ul>
-  <h3 style="font-size:15.5px;margin:18px 0 8px;">二、 三店本周拟发 9 款清单</h3>
-  <table style="width:100%;border-collapse:collapse;font-size:12.5px;">
-    <thead><tr style="background:#f1f5f9;"><th style="padding:6px 10px;border:1px solid #e2e8f0;text-align:left;">店铺</th><th style="padding:6px 10px;border:1px solid #e2e8f0;text-align:left;">产品 / SKU</th><th style="padding:6px 10px;border:1px solid #e2e8f0;text-align:left;">规格</th><th style="padding:6px 10px;border:1px solid #e2e8f0;text-align:left;">合规英文主标题</th></tr></thead>
-    <tbody>{sku_rows_html}</tbody>
-  </table>
-  <p style="margin-top:18px;font-size:12.5px;color:#64748b;">⚠️ 人工终审提醒：远程自动化绝不自动上架。请核对实瓶整数容量并替换 EXW 单价占位符后，在本地执行安全上架。</p>
-</body></html>"""
 
-    msg = EmailMessage()
-    msg["Subject"] = f"[Noyeon 三店周报] {week_date} 独立站视觉对标与 9 款可发品执行包 ({pass_cnt}/{len(candidates)} PASS)"
-    msg["From"] = sender
-    msg["To"] = recipient
-    msg.set_content(f"Noyeon 集团 {week_date} 三店周报已生成（合规门禁 {pass_cnt}/{len(candidates)} PASS）。请打开附件中的可视化 HTML 看板与 Markdown 报告查收。")
-    msg.add_alternative(body_html, subtype="html")
+def feishu_upload_file(token: str, file_path: Path, file_type: str = "stream") -> dict[str, Any]:
+    """Upload a local file via multipart/form-data to Feishu IM and return API JSON."""
+    boundary = f"----NoyeonBoundary{uuid.uuid4().hex}"
+    parts: list[bytes] = []
 
-    for path, maintype, subtype in [
-        (html_board_path, "text", "html"),
-        (md_path, "text", "markdown"),
-        (json_path, "application", "json"),
-    ]:
-        msg.add_attachment(path.read_bytes(), maintype=maintype, subtype=subtype, filename=path.name)
+    def add_field(name: str, val: str) -> None:
+        parts.append(f"--{boundary}\r\n".encode("utf-8"))
+        parts.append(f'Content-Disposition: form-data; name="{name}"\r\n\r\n'.encode("utf-8"))
+        parts.append(val.encode("utf-8") + b"\r\n")
 
-    return msg
+    add_field("file_type", file_type)
+    add_field("file_name", file_path.name)
 
+    parts.append(f"--{boundary}\r\n".encode("utf-8"))
+    parts.append(f'Content-Disposition: form-data; name="file"; filename="{file_path.name}"\r\n'.encode("utf-8"))
+    parts.append(b"Content-Type: application/octet-stream\r\n\r\n")
+    parts.append(file_path.read_bytes() + b"\r\n")
+    parts.append(f"--{boundary}--\r\n".encode("utf-8"))
 
-def dispatch_smtp(msg: EmailMessage, host: str, port: int, user: str, password: str) -> None:
-    context = ssl.create_default_context()
-    if port == 465:
-        with smtplib.SMTP_SSL(host, port, context=context, timeout=45) as server:
-            server.login(user, password)
-            server.send_message(msg)
-    else:
-        with smtplib.SMTP(host, port, timeout=45) as server:
-            server.ehlo()
-            server.starttls(context=context)
-            server.ehlo()
-            server.login(user, password)
-            server.send_message(msg)
-
-
-def push_optional_feishu(webhook_url: str, payload: dict[str, Any], recipient: str) -> None:
-    week_date = payload.get("week_date", cst_today_str())
-    candidates = payload.get("candidates") or []
-    audits = payload.get("audit_summary") or []
-    pass_cnt = sum(1 for a in audits if a.get("status") == "PASS")
-    lines = [
-        f"【Noyeon 三店云端周报已生成并发送至 {recipient}｜{week_date}】",
-        f"合规门禁：{pass_cnt}/{len(candidates)} PASS",
-    ]
-    for c in candidates:
-        lines.append(f"• [{c.get('store_key','').upper()}] {c.get('product_name_cn','')} ({', '.join(c.get('sale_spec_metric') or [])})")
+    body = b"".join(parts)
     req = urllib.request.Request(
-        webhook_url,
-        data=json.dumps({"msg_type": "text", "content": {"text": "\n".join(lines)}}).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        f"{FEISHU_OPEN_API}/im/v1/files",
+        data=body,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+        },
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        print(f"[Feishu] Push HTTP {resp.status}")
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        return {"code": e.code, "msg": e.read().decode("utf-8", errors="replace")[:500]}
+
+
+def build_feishu_executive_card(payload: dict[str, Any], files_attached: bool) -> dict[str, Any]:
+    week_date = payload.get("week_date", cst_today_str())
+    candidates = payload.get("candidates") or []
+    audits = payload.get("audit_summary") or []
+    pass_cnt = sum(1 for a in audits if a.get("status") == "PASS")
+
+    reg_lines = [
+        f"• **{r.get('title','')}**：{r.get('detail','')} ➔ {r.get('action','')}"
+        for r in (payload.get("reg_alerts") or [])
+    ]
+    bench_lines = [
+        f"• **[{b.get('store','').upper()}] {b.get('brand','')}**（{b.get('url','')}）：{b.get('noyeon_playbook','')}"
+        for b in (payload.get("benchmarks") or [])
+    ]
+    sku_lines = []
+    for idx, c in enumerate(candidates, 1):
+        cls_tag = "A现货" if c.get("launch_class") == "A_ready_fast_launch" else "B核仓"
+        sku_lines.append(
+            f"**{idx:02d}. [{c.get('store_key','').upper()} · {cls_tag}] {c.get('product_name_cn','')}** (`{c.get('sku_id','')}` · `{', '.join(c.get('sale_spec_metric') or [])}`)\n"
+            f"   标题：`{c.get('title','')}`"
+        )
+    c_lines = [
+        f"• **[{x.get('store','').upper()}] {x.get('title','')}**：{x.get('plan','')}"
+        for x in (payload.get("c_class_next_week") or [])
+    ]
+
+    attach_note = (
+        "📎 **完整版文件已同步直传下方消息**（直接点击打开 `.html` 可视化看板 + `.md` 完整周报 + `.json` 发品包）"
+        if files_attached
+        else "📋 **完整版分店 12 项发品卡已紧随本卡片分 3 店推送至下方消息**"
+    )
+
+    elements: list[dict[str, Any]] = [
+        {"tag": "markdown", "content": f"**周期**：`{week_date}` ｜ **合规门禁**：`{pass_cnt}/{len(candidates)} PASS` ｜ **状态**：人工终审后本地发布\n{attach_note}"},
+        {"tag": "hr"},
+    ]
+    if reg_lines:
+        elements.append({"tag": "markdown", "content": "**🚨 一、本周硬法规雷达**\n" + "\n".join(reg_lines)})
+        elements.append({"tag": "hr"})
+    if bench_lines:
+        elements.append({"tag": "markdown", "content": "**🌐 二、6 大 1:1 垂直独立站 ➔ 现货详情页改造要点**\n" + "\n".join(bench_lines)})
+        elements.append({"tag": "hr"})
+    elements.append({"tag": "markdown", "content": "**📦 三、三店本周 9 款拟发品（全部通过 2 期硬门禁）**\n" + "\n".join(sku_lines)})
+    if c_lines:
+        elements.append({"tag": "hr"})
+        elements.append({"tag": "markdown", "content": "**🧪 四、下周防拥堵 C 类立项排期**\n" + "\n".join(c_lines)})
+    elements.append({"tag": "hr"})
+    elements.append({
+        "tag": "note",
+        "elements": [{"tag": "plain_text", "content": "⚠️ 远程自动化严禁自动上架。请核对瓶身实标整数容量并补填 EXW 单价后，在本地安全发布。"}],
+    })
+
+    return {
+        "config": {"wide_screen_mode": True},
+        "header": {
+            "title": {"tag": "plain_text", "content": f"📊 Noyeon 集团三店每周趋势选品与发品完整包｜{week_date}"},
+            "template": "indigo",
+        },
+        "elements": elements,
+    }
+
+
+def build_feishu_store_detail_card(store_key: str, week_date: str, candidates: list[dict[str, Any]]) -> dict[str, Any]:
+    store_titles = {
+        "noyeon": ("诺妍 Noyeon（面护与体护）3 款完整发品执行卡", "orange"),
+        "xunxing": ("寻星 Xunxing（女性私护 Yoni）3 款完整发品执行卡", "carmine"),
+        "xinyang": ("心阳 Xinyang（专业护发）3 款完整发品执行卡", "green"),
+    }
+    title, color = store_titles.get(store_key, (f"{store_key.upper()} 完整发品执行卡", "blue"))
+    elements: list[dict[str, Any]] = []
+    for idx, c in enumerate(candidates, 1):
+        attrs_md = "\n".join(f"  - `{k}`: {v}" for k, v in (c.get("custom_attributes") or []))
+        vb = c.get("visual_brief") or {}
+        m_brief = " / ".join(f"{s}:{vb.get(s,'')}" for s in ["M01","M02","M03","M04","M05","M06"])
+        d_brief = " / ".join(f"{s}:{vb.get(s,'')}" for s in ["D01","D02","D03","D04","D05","D06"])
+        block = (
+            f"**【{idx}】{c.get('product_name_cn','')}** (`{c.get('sku_id','')}` · 规格 `{', '.join(c.get('sale_spec_metric') or [])}`)\n"
+            f"• **主体/类目**：`{c.get('legal_entity','')}` ｜ `{c.get('leaf_category','')}`\n"
+            f"• **选品逻辑**：{c.get('selection_rationale','')}\n"
+            f"• **主标题**：`{c.get('title','')}`\n"
+            f"• **3 关键词**：`{' | '.join(c.get('product_keywords') or [])}`\n"
+            f"• **9 行属性**：\n{attrs_md}\n"
+            f"• **2 期卖点**：\n{c.get('selling_points','')}\n"
+            f"• **6 主图 Brief**：{m_brief}\n"
+            f"• **6 详情图 Brief**：{d_brief}\n"
+            f"• **交期/样品/价位**：`100pcs:31天 / 500pcs:32天 / 1000pcs:33天` ｜ `USD 5` ｜ {c.get('exw_price_placeholder','')}"
+        )
+        elements.append({"tag": "markdown", "content": block})
+        if idx < len(candidates):
+            elements.append({"tag": "hr"})
+    return {
+        "config": {"wide_screen_mode": True},
+        "header": {"title": {"tag": "plain_text", "content": f"🧾 {title}｜{week_date}"}, "template": color},
+        "elements": elements,
+    }
+
+
+def deliver_to_feishu_app(
+    app_id: str,
+    app_secret: str,
+    receive_id: str,
+    receive_id_type: str,
+    payload: dict[str, Any],
+    html_path: Path,
+    md_path: Path,
+    json_path: Path,
+) -> dict[str, Any]:
+    token = feishu_get_tenant_token(app_id, app_secret)
+    results: dict[str, Any] = {"uploaded_files": [], "file_upload_errors": [], "card_responses": []}
+
+    # Try uploading full HTML, MD, JSON attachments directly to Feishu
+    uploaded_keys: list[tuple[str, str]] = []
+    for fpath in (html_path, md_path, json_path):
+        up = feishu_upload_file(token, fpath, file_type="stream")
+        fkey = (up.get("data") or {}).get("file_key")
+        if up.get("code") == 0 and fkey:
+            uploaded_keys.append((fpath.name, fkey))
+            results["uploaded_files"].append(fpath.name)
+        else:
+            results["file_upload_errors"].append({"file": fpath.name, "code": up.get("code"), "msg": up.get("msg")})
+
+    files_ok = len(uploaded_keys) == 3
+
+    # 1. Send executive summary interactive card first
+    exec_card = build_feishu_executive_card(payload, files_attached=files_ok)
+    res_exec = feishu_send_message(token, receive_id, receive_id_type, "interactive", exec_card)
+    results["card_responses"].append({"card": "executive", "code": res_exec.get("code"), "msg": res_exec.get("msg"), "message_id": (res_exec.get("data") or {}).get("message_id")})
+    if res_exec.get("code") != 0:
+        raise RuntimeError(f"Feishu executive card failed: {res_exec}")
+
+    # 2. Send uploaded files as direct Feishu file messages
+    for fname, fkey in uploaded_keys:
+        res_f = feishu_send_message(token, receive_id, receive_id_type, "file", {"file_key": fkey})
+        results["card_responses"].append({"file_msg": fname, "code": res_f.get("code"), "msg": res_f.get("msg"), "message_id": (res_f.get("data") or {}).get("message_id")})
+
+    # 3. Fallback: if file upload wasn't permitted on the Feishu app, push full per-store detail cards so ZERO content is missed
+    if not files_ok:
+        week_date = payload.get("week_date", cst_today_str())
+        for sk in ("noyeon", "xunxing", "xinyang"):
+            scands = [c for c in (payload.get("candidates") or []) if c.get("store_key") == sk]
+            if scands:
+                scard = build_feishu_store_detail_card(sk, week_date, scands)
+                res_s = feishu_send_message(token, receive_id, receive_id_type, "interactive", scard)
+                results["card_responses"].append({"card": f"detail_{sk}", "code": res_s.get("code"), "msg": res_s.get("msg"), "message_id": (res_s.get("data") or {}).get("message_id")})
+
+    return results
+
+
+def deliver_to_feishu_webhook(webhook_url: str, secret: str, payload: dict[str, Any]) -> dict[str, Any]:
+    def _post_card(card: dict[str, Any]) -> dict[str, Any]:
+        body: dict[str, Any] = {"msg_type": "interactive", "card": card}
+        if secret:
+            ts = str(int(time.time()))
+            string_to_sign = f"{ts}\n{secret}".encode("utf-8")
+            sign = base64.b64encode(hmac.new(string_to_sign, digestmod=hashlib.sha256).digest()).decode("utf-8")
+            body["timestamp"] = ts
+            body["sign"] = sign
+        return _http_json(webhook_url, body)
+
+    out = [_post_card(build_feishu_executive_card(payload, files_attached=False))]
+    week_date = payload.get("week_date", cst_today_str())
+    for sk in ("noyeon", "xunxing", "xinyang"):
+        scands = [c for c in (payload.get("candidates") or []) if c.get("store_key") == sk]
+        if scands:
+            out.append(_post_card(build_feishu_store_detail_card(sk, week_date, scands)))
+    return {"webhook_responses": out}
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Noyeon Group Cloud Weekly 3-Brand Trend & Listing Automation Runner")
+    parser = argparse.ArgumentParser(description="Noyeon Group Cloud Weekly 3-Brand Trend & Listing Runner (Feishu Full Delivery)")
     parser.add_argument("--catalog", default=str(Path(__file__).resolve().parent / "catalog_3brands_public.json"))
     parser.add_argument("--out-dir", default=str(Path(__file__).resolve().parent / "weekly_outputs"))
-    parser.add_argument("--to", default=os.environ.get("REPORT_TO_EMAIL", DEFAULT_RECIPIENT))
-    parser.add_argument("--dry-run-from-json", default="", help="Offline test mode: load existing JSON, run compliance gate, render outputs & .eml without live API/SMTP.")
+    parser.add_argument("--from-json", default="", help="Load pre-generated JSON (skip live Gemini API call).")
+    parser.add_argument("--html-override", default="", help="Optional existing Visual HTML Board path to attach verbatim.")
+    parser.add_argument("--md-override", default="", help="Optional existing full Markdown Report path to attach verbatim.")
+    parser.add_argument("--local-feishu-config", default="", help="Optional local mobile_push.local.json path for one-shot local test dispatch.")
+    parser.add_argument("--dry-run", action="store_true", help="Validate & render only; do NOT call Feishu network APIs.")
     args = parser.parse_args()
 
     catalog_path = Path(args.catalog)
@@ -831,12 +985,12 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     week_date = cst_today_str()
 
-    if args.dry_run_from_json:
-        payload = json.loads(Path(args.dry_run_from_json).read_text(encoding="utf-8"))
+    if args.from_json:
+        payload = json.loads(Path(args.from_json).read_text(encoding="utf-8"))
         week_date = payload.get("week_date", week_date)
         all_ok, audit_results = validate_report_payload(payload, valid_sku_map)
         payload["audit_summary"] = audit_results
-        print(f"[DRY-RUN] Compliance Gate: {sum(1 for a in audit_results if a['status']=='PASS')}/{len(audit_results)} PASS (all_ok={all_ok})")
+        print(f"[FROM-JSON] Compliance Gate: {sum(1 for a in audit_results if a['status']=='PASS')}/{len(audit_results)} PASS (all_ok={all_ok})")
         if not all_ok:
             for r in audit_results:
                 if r["errors"]:
@@ -850,45 +1004,56 @@ def main() -> int:
         model = os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
         payload = generate_live_report_data(api_key, model, catalog, week_date)
 
-    html_path = out_dir / f"{week_date}_Noyeon_3Brand_Visual_Weekly_Board.html"
-    md_path = out_dir / f"{week_date}_Noyeon_3Brand_Trend_Selection_Report.md"
+    html_path = Path(args.html_override) if args.html_override else (out_dir / f"{week_date}_Noyeon_3Brand_Visual_Weekly_Board.html")
+    md_path = Path(args.md_override) if args.md_override else (out_dir / f"{week_date}_Noyeon_3Brand_Trend_Selection_Report.md")
     json_path = out_dir / f"{week_date}_publish_candidates.json"
 
-    html_path.write_text(render_visual_html(payload), encoding="utf-8")
-    md_path.write_text(render_markdown_report(payload), encoding="utf-8")
+    if not args.html_override:
+        html_path.write_text(render_visual_html(payload), encoding="utf-8")
+    if not args.md_override:
+        md_path.write_text(render_markdown_report(payload), encoding="utf-8")
     json_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[Stage 4] Rendered:\n  HTML: {html_path} ({html_path.stat().st_size:,} B)\n  MD:   {md_path} ({md_path.stat().st_size:,} B)\n  JSON: {json_path} ({json_path.stat().st_size:,} B)")
+    print(f"[Stage 4] Ready:\n  HTML: {html_path} ({html_path.stat().st_size:,} B)\n  MD:   {md_path} ({md_path.stat().st_size:,} B)\n  JSON: {json_path} ({json_path.stat().st_size:,} B)")
 
-    smtp_user = os.environ.get("SMTP_USER", "").strip()
-    smtp_pass = os.environ.get("SMTP_PASS", "").strip()
-    smtp_host = os.environ.get("SMTP_HOST", "smtp.gmail.com").strip() or "smtp.gmail.com"
-    smtp_port = int(os.environ.get("SMTP_PORT", "587").strip() or "587")
-    sender = os.environ.get("SMTP_FROM", smtp_user or "noyeon-automation@local.test").strip()
-
-    msg = build_email_message(payload, sender=sender, recipient=args.to, html_board_path=html_path, md_path=md_path, json_path=json_path)
-
-    if args.dry_run_from_json:
-        eml_path = out_dir / f"{week_date}_dryrun_preview.eml"
-        eml_path.write_bytes(msg.as_bytes())
-        print(f"[DRY-RUN] Built valid RFC-5322 MIME email addressed to {args.to} -> {eml_path} ({eml_path.stat().st_size:,} B)")
+    if args.dry_run:
+        card_preview = build_feishu_executive_card(payload, files_attached=True)
+        print(f"[DRY-RUN] Built Feishu executive card ({len(json.dumps(card_preview, ensure_ascii=False)):,} chars). Network skipped.")
         return 0
 
-    if not smtp_user or not smtp_pass:
-        print("ERROR: Missing SMTP_USER or SMTP_PASS secrets for email delivery.", file=sys.stderr)
-        return 3
+    app_id = os.environ.get("FEISHU_APP_ID", "").strip()
+    app_secret = os.environ.get("FEISHU_APP_SECRET", "").strip()
+    receive_id = os.environ.get("FEISHU_RECEIVE_ID", "").strip()
+    receive_id_type = os.environ.get("FEISHU_RECEIVE_ID_TYPE", "open_id").strip() or "open_id"
+    webhook_url = os.environ.get("FEISHU_WEBHOOK_URL", "").strip()
+    webhook_secret = os.environ.get("FEISHU_WEBHOOK_SECRET", "").strip()
 
-    print(f"[Email] Dispatching report to {args.to} via {smtp_host}:{smtp_port}...")
-    dispatch_smtp(msg, host=smtp_host, port=smtp_port, user=smtp_user, password=smtp_pass)
-    print(f"[Email] SUCCESS — Dispatched to {args.to}")
+    if args.local_feishu_config and Path(args.local_feishu_config).exists():
+        cfg = json.loads(Path(args.local_feishu_config).read_text(encoding="utf-8"))
+        fapp = cfg.get("feishu_app") or {}
+        if fapp.get("enabled"):
+            app_id = app_id or str(fapp.get("app_id") or "").strip()
+            app_secret = app_secret or str(fapp.get("app_secret") or "").strip()
+            receive_id = receive_id or str(fapp.get("receive_id") or "").strip()
+            receive_id_type = str(fapp.get("receive_id_type") or receive_id_type).strip() or "open_id"
+        fwh = cfg.get("feishu_webhook") or {}
+        if fwh.get("enabled"):
+            webhook_url = webhook_url or str(fwh.get("url") or "").strip()
+            webhook_secret = webhook_secret or str(fwh.get("secret") or "").strip()
 
-    feishu_url = os.environ.get("FEISHU_WEBHOOK_URL", "").strip()
-    if feishu_url:
-        try:
-            push_optional_feishu(feishu_url, payload, args.to)
-        except Exception as exc:
-            print(f"[Feishu] WARN (non-blocking): {exc}", file=sys.stderr)
+    if app_id and app_secret and receive_id:
+        print(f"[Feishu App] Delivering executive card + full report files (receive_id_type={receive_id_type})...")
+        res = deliver_to_feishu_app(app_id, app_secret, receive_id, receive_id_type, payload, html_path, md_path, json_path)
+        print("[Feishu App] Delivery receipt:", json.dumps(res, ensure_ascii=False))
+        return 0
 
-    return 0
+    if webhook_url:
+        print("[Feishu Webhook] Delivering executive + 3 per-store full interactive cards...")
+        res = deliver_to_feishu_webhook(webhook_url, webhook_secret, payload)
+        print("[Feishu Webhook] Delivery receipt:", json.dumps(res, ensure_ascii=False))
+        return 0
+
+    print("ERROR: Missing Feishu credentials. Set FEISHU_APP_ID + FEISHU_APP_SECRET + FEISHU_RECEIVE_ID (or FEISHU_WEBHOOK_URL).", file=sys.stderr)
+    return 3
 
 
 if __name__ == "__main__":

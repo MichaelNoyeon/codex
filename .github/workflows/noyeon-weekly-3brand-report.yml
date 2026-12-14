@@ -6,10 +6,6 @@ on:
     - cron: '30 23 * * 0'
   workflow_dispatch:
     inputs:
-      recipient_email:
-        description: 'Override recipient email (defaults to gavinbjx@gmail.com)'
-        required: false
-        default: 'gavinbjx@gmail.com'
       gemini_model:
         description: 'Gemini model override (default: gemini-2.5-flash)'
         required: false
@@ -23,7 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  generate-and-email-report:
+  generate-and-push-feishu:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -35,22 +31,20 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Run Cloud 3-Brand Trend Research, Compliance Gate & Email Dispatch
+      - name: Run Cloud 3-Brand Trend Research, Compliance Gate & Feishu Full Delivery
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ github.event.inputs.gemini_model || vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
-          SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.gmail.com' }}
-          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
-          SMTP_USER: ${{ secrets.SMTP_USER }}
-          SMTP_PASS: ${{ secrets.SMTP_PASS }}
-          SMTP_FROM: ${{ secrets.SMTP_FROM || secrets.SMTP_USER }}
-          REPORT_TO_EMAIL: ${{ github.event.inputs.recipient_email || secrets.REPORT_TO_EMAIL || 'gavinbjx@gmail.com' }}
+          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+          FEISHU_RECEIVE_ID: ${{ secrets.FEISHU_RECEIVE_ID }}
+          FEISHU_RECEIVE_ID_TYPE: ${{ secrets.FEISHU_RECEIVE_ID_TYPE || 'open_id' }}
           FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          FEISHU_WEBHOOK_SECRET: ${{ secrets.FEISHU_WEBHOOK_SECRET }}
         run: |
           python "_sync/shared-agents/shared/remote_snapshots/cloud_weekly_3brand_runner.py" \
             --catalog "_sync/shared-agents/shared/remote_snapshots/catalog_3brands_public.json" \
-            --out-dir "weekly_report_output" \
-            --to "$REPORT_TO_EMAIL"
+            --out-dir "weekly_report_output"
 
       - name: Upload Weekly Visual Board, Markdown & JSON Artifacts (90-day retention)
         if: always()
